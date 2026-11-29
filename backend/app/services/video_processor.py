@@ -63,44 +63,6 @@ def get_video_codec(video_path: str) -> str:
     return ""
 
 
-def _find_nearest_keyframe_time(video_path: str, target_start: float) -> Optional[float]:
-    """
-    Find the exact keyframe packet timestamp in [target_start - 5.0, target_start + 7.0]
-    in ~0.1s using packet-level ffprobe so even long videos with 10s GOP intervals
-    always use 0.6s stream copy instead of falling back to slow CPU re-encoding!
-    """
-    search_start = max(0.0, target_start - 5.0)
-    cmd = [
-        "ffprobe",
-        "-v", "error",
-        "-select_streams", "v:0",
-        "-show_entries", "packet=pts_time,flags",
-        "-read_intervals", f"{search_start:.2f}%+12.0",
-        "-of", "csv=p=0",
-        video_path,
-    ]
-    try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
-        if res.returncode != 0:
-            return None
-        keyframes = []
-        for line in res.stdout.splitlines():
-            if "K" in line:
-                parts = line.split(",")
-                try:
-                    keyframes.append(float(parts[0]))
-                except ValueError:
-                    pass
-        if not keyframes:
-            return None
-        # Pick the keyframe closest to target_start (preferring <= target_start + 0.8s)
-        valid = [k for k in keyframes if k <= target_start + 0.8]
-        best = min(valid or keyframes, key=lambda k: abs(k - target_start))
-        return round(best, 6)
-    except Exception:
-        return None
-
-
 def detect_silence(
     video_path: str,
     threshold_db: int = None,
@@ -294,54 +256,15 @@ def _cut_single_clip(
         except Exception as e:
             logger.warning(f"Error during dead-air splicing for clip #{clip.rank}: {e}")
 
-    # Single-piece cut: Use Keyframe-Locked Stream Copy first (~0.6s per clip, 0% video CPU, 100% audio sync!)
+    # Single-piece cut: Ultra-fast zero-B-frame IDR re-encode (0.000s start keyframe, zero Open-GOP freeze, exact start & end sync)
     if not cut_success:
         p_start = pieces[0][0] if pieces else clip.start_time
         p_end = pieces[-1][1] if pieces else clip.end_time
-
-        kf_start = _find_nearest_keyframe_time(video_path, p_start)
-        if kf_start is not None:
-            actual_start = kf_start
-            seek_target = round(actual_start + 0.02, 4)
-            end_target = round(p_end + 0.25, 4)
-            duration = max(0.5, round(end_target - actual_start, 2))
-            logger.info(
-                f"Turbo Keyframe-Locked Stream Copy #{clip.rank}: {actual_start:.2f}s (kf) -> {end_target:.2f}s ({duration:.2f}s)"
-            )
-            cmd_fast = [
-                "ffmpeg",
-                "-y",
-                "-nostats",
-                "-noaccurate_seek",
-                "-copyts",
-                "-ss", str(seek_target),
-                "-i", video_path,
-                "-to", str(end_target),
-                "-c:v", "copy",
-                "-c:a", "aac",
-                "-b:a", "128k",
-                "-avoid_negative_ts", "make_zero",
-                "-movflags", "+faststart",
-                output_path,
-            ]
-            res_fast = subprocess.run(cmd_fast, capture_output=True, text=True, timeout=120)
-            if (
-                res_fast.returncode == 0
-                and os.path.exists(output_path)
-                and os.path.getsize(output_path) > 5000
-            ):
-                cut_success = True
-                clip.start_time = round(actual_start, 2)
-                clip.duration = round(duration, 2)
-
-    # Fallback: Re-encode if keyframe lookup or stream copy wasn't applicable
-    if not cut_success:
-        p_start = pieces[0][0] if pieces else clip.start_time
-        p_end = pieces[-1][1] if pieces else clip.end_time
-        duration = max(0.5, round(p_end - p_start, 2))
+        end_target = round(p_end + 0.25, 2)
+        duration = max(0.5, round(end_target - p_start, 2))
 
         logger.info(
-            f"Cutting synced clip #{clip.rank}: {p_start:.2f}s - {p_end:.2f}s -> {filename}"
+            f"Cutting exact IDR-synced clip #{clip.rank}: {p_start:.2f}s - {end_target:.2f}s ({duration:.2f}s) -> {filename}"
         )
 
         cmd = [
@@ -349,17 +272,17 @@ def _cut_single_clip(
             "-y",
             "-nostats",
             "-ss", str(p_start),
-            "-i", video_path,
             "-t", str(duration),
-            "-vf", "scale=-2:'min(720,ih)'",
-            "-af", "aresample=async=1:first_pts=0",
+            "-i", video_path,
+            "-vf", "scale=-2:'min(720,ih)':flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS",
+            "-af", "aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS",
             "-c:v", "libx264",
             "-preset", "ultrafast",
             "-tune", "zerolatency",
-            "-x264-params", "ref=1:me=dia:subme=0:trellis=0:aq-mode=0",
+            "-x264-params", "ref=1:me=dia:subme=0:trellis=0:aq-mode=0:bframes=0:deblock=0:cabac=0:weightp=0",
             "-crf", "24",
-            "-g", "30",
-            "-keyint_min", "15",
+            "-g", "60",
+            "-keyint_min", "30",
             "-c:a", "aac",
             "-b:a", "128k",
             "-movflags", "+faststart",
