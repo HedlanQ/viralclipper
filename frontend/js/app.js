@@ -1588,11 +1588,19 @@ function createClipCard(clip, jobId) {
 
     const rankClass = clip.rank <= 3 ? `rank-${clip.rank}` : 'rank-default';
     const viralityClass = clip.virality_score >= 75 ? 'virality-high' : clip.virality_score >= 50 ? 'virality-mid' : 'virality-low';
-    const clipUrl = `${API_BASE}/api/clips/${jobId}/${clip.filename}`;
     const filename = clip.filename || `clip_${String(clip.rank).padStart(2, '0')}_score${clip.virality_score}.mp4`;
+    const clipUrl = `${API_BASE}/api/clips/${jobId}/${filename}`;
     const clipTranscript = getClipTranscript(clip);
     const bestCaption = clip.best_caption || clip.title;
     const captionCount = Array.isArray(clip.viral_captions) && clip.viral_captions.length ? clip.viral_captions.length : '5–10';
+    const posterSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">` +
+        `<rect width="640" height="360" fill="#09090f"/>` +
+        `<circle cx="320" cy="165" r="38" fill="rgba(225,29,72,0.18)" stroke="rgba(225,29,72,0.55)" stroke-width="2"/>` +
+        `<polygon points="310,148 310,182 338,165" fill="#f43f5e"/>` +
+        `<text x="320" y="232" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="14" font-weight="600">Click Play to Stream Clip #${clip.rank} (${clip.duration.toFixed(1)}s)</text>` +
+        `</svg>`
+    );
 
     card.innerHTML = `
         <div class="relative bg-black">
@@ -1601,8 +1609,7 @@ function createClipCard(clip, jobId) {
                 <input type="checkbox" data-filename="${escapeHtml(filename)}" class="clip-select-check w-4 h-4 rounded text-rose-600 bg-dark-900 border-dark-500 cursor-pointer accent-rose-600">
             </label>
             <div class="rank-badge ${rankClass}">#${clip.rank}</div>
-            <video controls preload="metadata" class="w-full">
-                <source src="${clipUrl}" type="video/mp4">
+            <video controls preload="none" playsinline poster="data:image/svg+xml;utf8,${posterSvg}" src="${clipUrl}" class="w-full">
                 Your browser does not support video playback.
             </video>
         </div>
