@@ -220,7 +220,7 @@ def _cut_single_clip(
                 dur = max(0.2, round(p_end - p_start, 2))
                 cmd.extend(["-ss", str(p_start), "-t", str(dur), "-i", video_path])
                 filter_parts.append(
-                    f"[{idx}:v]scale=-2:'min(720,ih)',setpts=PTS-STARTPTS[v{idx}];"
+                    f"[{idx}:v]scale='if(gt(iw,ih),min(1920,iw),min(1080,iw))':-2:flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS[v{idx}];"
                     f"[{idx}:a]aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS[a{idx}]"
                 )
                 inputs_concat += f"[v{idx}][a{idx}]"
@@ -236,12 +236,15 @@ def _cut_single_clip(
                 "-map", "[outa]",
                 "-c:v", "libx264",
                 "-preset", "ultrafast",
-                "-tune", "zerolatency",
-                "-crf", "24",
-                "-g", "30",
-                "-keyint_min", "15",
+                "-x264-params", "ref=1:me=dia:subme=2:trellis=0:aq-mode=1:bframes=0:rc-lookahead=0:sync-lookahead=0:sliced-threads=0",
+                "-pix_fmt", "yuv420p",
+                "-crf", "21",
+                "-maxrate", "4500k",
+                "-bufsize", "9000k",
+                "-g", "60",
+                "-keyint_min", "30",
                 "-c:a", "aac",
-                "-b:a", "128k",
+                "-b:a", "192k",
                 "-movflags", "+faststart",
                 output_path,
             ])
@@ -275,19 +278,19 @@ def _cut_single_clip(
             "-ss", str(p_start),
             "-t", str(duration),
             "-i", video_path,
-            "-vf", "scale=-2:'min(720,ih)':flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS",
+            "-vf", "scale='if(gt(iw,ih),min(1920,iw),min(1080,iw))':-2:flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS",
             "-af", "aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS",
             "-c:v", "libx264",
             "-preset", "ultrafast",
-            "-x264-params", "ref=1:me=dia:subme=1:trellis=0:aq-mode=0:bframes=0:rc-lookahead=0:sync-lookahead=0:sliced-threads=0",
+            "-x264-params", "ref=1:me=dia:subme=2:trellis=0:aq-mode=1:bframes=0:rc-lookahead=0:sync-lookahead=0:sliced-threads=0",
             "-pix_fmt", "yuv420p",
-            "-crf", "26",
-            "-maxrate", "1500k",
-            "-bufsize", "3000k",
+            "-crf", "21",
+            "-maxrate", "4500k",
+            "-bufsize", "9000k",
             "-g", "60",
             "-keyint_min", "30",
             "-c:a", "aac",
-            "-b:a", "128k",
+            "-b:a", "192k",
             "-movflags", "+faststart",
             output_path,
         ]
