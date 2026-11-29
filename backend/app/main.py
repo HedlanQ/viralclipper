@@ -559,9 +559,21 @@ async def get_results(job_id: str):
     return job["result"]
 
 
+def _read_file_chunk(path: str, start: int, length: int) -> bytes:
+    """Read an exact byte slice from a file and close the descriptor immediately."""
+    with open(path, "rb") as f:
+        f.seek(start)
+        return f.read(length)
+
+
 @app.api_route("/api/clips/{job_id}/{clip_filename}", methods=["GET", "HEAD"])
 async def serve_clip(request: Request, job_id: str, clip_filename: str, download: bool = False):
-    """Serve a generated clip video file with HTTP Range (206 Partial Content) support for smooth seeking."""
+    """
+    Serve a generated clip video file:
+    - When download=True: returns a direct attachment FileResponse so native <a download> always works.
+    - When streaming in <video>: returns bounded 1MB atomic 206 Partial Content chunks so multiple
+      <video preload="metadata"> elements never hold Chrome's 6-socket connection pool open.
+    """
     safe_job_id = os.path.basename(job_id)
     safe_filename = os.path.basename(clip_filename)
     clip_path = os.path.join(settings.OUTPUT_DIR, safe_job_id, safe_filename)
@@ -569,10 +581,27 @@ async def serve_clip(request: Request, job_id: str, clip_filename: str, download
         raise HTTPException(status_code=404, detail="Clip file not found")
 
     file_size = os.path.getsize(clip_path)
-    disposition = "attachment" if download else "inline"
+
+    # Direct file download: bypass partial range streaming so the browser downloads the full MP4 immediately
+    if download:
+        dl_headers = {
+            "Content-Disposition": f'attachment; filename="{safe_filename}"',
+            "Content-Length": str(file_size),
+            "Cache-Control": "no-cache",
+        }
+        if request.method.upper() == "HEAD":
+            return Response(status_code=200, media_type="application/octet-stream", headers=dl_headers)
+        return FileResponse(
+            clip_path,
+            media_type="application/octet-stream",
+            filename=safe_filename,
+            headers=dl_headers,
+        )
+
     headers = {
         "Accept-Ranges": "bytes",
-        "Content-Disposition": f'{disposition}; filename="{safe_filename}"',
+        "Content-Disposition": f'inline; filename="{safe_filename}"',
+        "Cache-Control": "public, max-age=3600",
     }
 
     range_header = request.headers.get("range")
@@ -580,17 +609,21 @@ async def serve_clip(request: Request, job_id: str, clip_filename: str, download
         match = re.match(r"bytes=(\d*)-(\d*)", range_header.strip())
         if match:
             start_str, end_str = match.groups()
+            # Cap open-ended Range: bytes=X- requests to 1MB chunks so responses finish in ~20ms
+            # and immediately free the socket instead of suspending all 6 browser connections!
+            max_chunk = 1024 * 1024  # 1MB per 206 response
             if start_str and end_str:
                 start = int(start_str)
-                end = min(int(end_str), file_size - 1)
+                end = min(int(end_str), start + max_chunk - 1, file_size - 1)
             elif start_str:
                 start = int(start_str)
-                end = file_size - 1
+                end = min(start + max_chunk - 1, file_size - 1)
             elif end_str:
                 start = max(0, file_size - int(end_str))
                 end = file_size - 1
             else:
-                start, end = 0, file_size - 1
+                start = 0
+                end = min(max_chunk - 1, file_size - 1)
 
             if start >= file_size or start > end or start < 0:
                 return Response(
@@ -605,19 +638,9 @@ async def serve_clip(request: Request, job_id: str, clip_filename: str, download
             if request.method.upper() == "HEAD":
                 return Response(status_code=206, media_type="video/mp4", headers=headers)
 
-            def iter_range():
-                with open(clip_path, "rb") as f:
-                    f.seek(start)
-                    remaining = chunk_length
-                    while remaining > 0:
-                        data = f.read(min(65536, remaining))
-                        if not data:
-                            break
-                        remaining -= len(data)
-                        yield data
-
-            return StreamingResponse(
-                iter_range(),
+            data = await asyncio.to_thread(_read_file_chunk, clip_path, start, chunk_length)
+            return Response(
+                content=data,
                 status_code=206,
                 media_type="video/mp4",
                 headers=headers,

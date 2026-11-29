@@ -1398,44 +1398,16 @@ function updateSelectedCountUI() {
     }
 }
 
-async function downloadClipFile(clipUrl, filename, btnEl = null) {
-    let origHtml = null;
-    if (btnEl) {
-        origHtml = btnEl.innerHTML;
-        btnEl.disabled = true;
-        btnEl.classList.add('opacity-70', 'pointer-events-none');
-        btnEl.innerHTML = `${ICONS.spinner}<span>Starting...</span>`;
-    }
-    try {
-        const downloadUrl = `${clipUrl}?download=true`;
-        const headRes = await fetch(downloadUrl, { method: 'HEAD' });
-        if (!headRes.ok) {
-            if (headRes.status === 404) {
-                throw new Error(`Clip file "${filename}" expired on the cloud server after a restart. Re-process the video to download the MP4.`);
-            }
-            throw new Error(`Download failed (HTTP ${headRes.status})`);
-        }
-        // Trigger immediate browser-native streaming download via an isolated hidden iframe
-        // (starts immediately in the browser download bar without buffering 40MB in JS RAM,
-        // and allows multiple simultaneous batch downloads without canceling each other!)
-        const iframe = document.createElement('iframe');
-        iframe.style.display = 'none';
-        iframe.src = downloadUrl;
-        document.body.appendChild(iframe);
-        setTimeout(() => iframe.remove(), 60000);
-        return true;
-    } catch (err) {
-        showToast(err.message || `Failed to download ${filename}`, 'error');
-        return false;
-    } finally {
-        if (btnEl && origHtml !== null) {
-            setTimeout(() => {
-                btnEl.disabled = false;
-                btnEl.classList.remove('opacity-70', 'pointer-events-none');
-                btnEl.innerHTML = origHtml;
-            }, 600);
-        }
-    }
+function downloadClipFile(clipUrl, filename) {
+    const downloadUrl = `${clipUrl}?download=true`;
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.setAttribute('download', filename || 'clip.mp4');
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => link.remove(), 2000);
+    return true;
 }
 
 async function handleDownloadSelected() {
@@ -1443,17 +1415,15 @@ async function handleDownloadSelected() {
     const filenames = Array.from(selectedClipsSet);
     const jobId = currentResultsData.job_id;
 
-    showToast(`Starting download for ${filenames.length} selected clip(s)...`, 'success');
+    showToast(`Downloading ${filenames.length} selected clip(s)...`, 'success');
     if (btnDownloadSelected) btnDownloadSelected.disabled = true;
 
-    let successCount = 0;
     for (let i = 0; i < filenames.length; i++) {
         const fname = filenames[i];
         const clipUrl = `${API_BASE}/api/clips/${jobId}/${fname}`;
-        const ok = await downloadClipFile(clipUrl, fname);
-        if (ok) successCount++;
+        downloadClipFile(clipUrl, fname);
         if (i < filenames.length - 1) {
-            await new Promise((r) => setTimeout(r, 350));
+            await new Promise((r) => setTimeout(r, 400));
         }
     }
 
@@ -1765,11 +1735,22 @@ function createClipCard(clip, jobId) {
         });
     });
 
+    const videoEl = card.querySelector('video');
+    if (videoEl) {
+        videoEl.addEventListener('play', () => {
+            document.querySelectorAll('#clips-grid video').forEach((other) => {
+                if (other !== videoEl && !other.paused) {
+                    other.pause();
+                }
+            });
+        });
+    }
+
+    // Native <a href="...?download=true" download="..."> handles the download directly on user click
     const btnDownload = card.querySelector('.btn-download');
     if (btnDownload) {
-        btnDownload.addEventListener('click', (e) => {
-            e.preventDefault();
-            downloadClipFile(clipUrl, filename, btnDownload);
+        btnDownload.addEventListener('click', () => {
+            showToast(`Downloading ${filename}...`, 'success');
         });
     }
 
