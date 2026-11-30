@@ -29,6 +29,157 @@ def _get_scale_filter() -> str:
     )
 
 
+def _use_stream_copy(video_codec: str) -> bool:
+    """
+    Decide whether to cut clips by stream copy instead of re-encoding.
+    CLIP_STREAM_COPY: "auto" (default) = on for Render cloud only, "on", or "off".
+    Only H.264 sources qualify, since they play in every browser without re-encoding.
+    """
+    mode = (settings.CLIP_STREAM_COPY or "auto").strip().lower()
+    if mode == "off":
+        return False
+    if mode == "auto" and not os.environ.get("RENDER"):
+        return False
+    return video_codec == "h264"
+
+
+def _find_keyframe_at_or_before(video_path: str, target: float) -> Optional[float]:
+    """
+    Return the timestamp of the last video keyframe at or before `target`.
+    Only reads a small window around the target, so it is fast even on long videos.
+    Returns None if no keyframe could be found.
+    """
+    window_start = max(0.0, target - 15.0)
+    cmd = [
+        "ffprobe",
+        "-v", "error",
+        "-select_streams", "v:0",
+        "-skip_frame", "nokey",
+        "-read_intervals", f"{window_start:.3f}%{target + 0.05:.3f}",
+        "-show_entries", "frame=pts_time,best_effort_timestamp_time",
+        "-of", "csv=p=0",
+        video_path,
+    ]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    except Exception as e:
+        logger.warning(f"Keyframe lookup failed near {target:.2f}s: {e}")
+        return None
+    if res.returncode != 0:
+        return None
+
+    best = None
+    for line in res.stdout.splitlines():
+        for value in line.split(","):
+            value = value.strip()
+            if not value or value == "N/A":
+                continue
+            try:
+                ts = float(value)
+            except ValueError:
+                continue
+            if ts <= target + 0.001 and (best is None or ts > best):
+                best = ts
+            break
+    return best
+
+
+def _probe_duration(path: str) -> float:
+    """Return a media file's duration in seconds, or 0.0 if it can't be read."""
+    cmd = [
+        "ffprobe",
+        "-v", "error",
+        "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1",
+        path,
+    ]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+        return float(res.stdout.strip()) if res.returncode == 0 else 0.0
+    except Exception:
+        return 0.0
+
+
+def _stream_copy_cut(
+    video_path: str,
+    clip: ClipInfo,
+    piece: tuple[float, float],
+    output_path: str,
+) -> bool:
+    """
+    Cut one clip by copying the video stream as-is (no re-encode).
+    The start snaps back to the nearest keyframe, so the first frame is never
+    frozen; the clip may begin up to a few seconds earlier than requested.
+    Audio is re-encoded to AAC (cheap) so it always plays in browsers.
+    Returns True on success; on any problem returns False so the caller
+    falls back to the normal re-encode path.
+    """
+    p_start, p_end = piece
+    end_target = round(p_end + 0.25, 2)
+
+    keyframe = _find_keyframe_at_or_before(video_path, p_start)
+    if keyframe is None:
+        logger.info(f"Clip #{clip.rank}: no keyframe found, using re-encode instead.")
+        return False
+
+    lead_in = p_start - keyframe
+    if lead_in > 5.0:
+        logger.info(
+            f"Clip #{clip.rank}: nearest keyframe is {lead_in:.1f}s early, using re-encode instead."
+        )
+        return False
+
+    duration = max(0.5, round(end_target - keyframe, 3))
+    logger.info(
+        f"Stream-copy clip #{clip.rank}: keyframe {keyframe:.2f}s (+{lead_in:.2f}s lead-in) "
+        f"- {end_target:.2f}s ({duration:.2f}s)"
+    )
+
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-nostats",
+        # +1ms so rounding never lands before the keyframe (which would snap to an earlier one)
+        "-ss", f"{keyframe + 0.001:.3f}",
+        "-i", video_path,
+        "-t", f"{duration:.3f}",
+        "-map", "0:v:0",
+        "-map", "0:a:0?",
+        "-c:v", "copy",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-avoid_negative_ts", "make_zero",
+        "-movflags", "+faststart",
+        output_path,
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except Exception as e:
+        logger.warning(f"Stream-copy failed for clip #{clip.rank}: {e}")
+        return False
+
+    out_exists = os.path.exists(output_path)
+    out_duration = _probe_duration(output_path) if out_exists else 0.0
+    if (
+        result.returncode != 0
+        or not out_exists
+        or os.path.getsize(output_path) <= 1000
+        or out_duration < duration * 0.8
+    ):
+        logger.warning(
+            f"Stream-copy output for clip #{clip.rank} looked wrong "
+            f"(rc={result.returncode}, dur={out_duration:.2f}s), using re-encode instead."
+        )
+        if out_exists:
+            os.remove(output_path)
+        return False
+
+    # Shift the clip window to the real cut so the transcript re-sync matches the video.
+    clip.start_time = round(keyframe, 2)
+    clip.duration = round(out_duration, 2)
+    return True
+
+
 def get_video_duration(video_path: str) -> float:
     """
     Get the duration of a video file using ffprobe.
@@ -276,6 +427,11 @@ def _cut_single_clip(
                 logger.warning(f"Multi-input concat fallback for #{clip.rank}")
         except Exception as e:
             logger.warning(f"Error during dead-air splicing for clip #{clip.rank}: {e}")
+
+    # Fast path: keyframe-snapped stream copy (no video re-encode, ~1s per clip).
+    # Only for single-piece cuts of browser-safe H.264 sources when enabled.
+    if not cut_success and len(pieces) == 1 and _use_stream_copy(video_codec):
+        cut_success = _stream_copy_cut(video_path, clip, pieces[0], output_path)
 
     # Single-piece cut: Ultra-fast zero-B-frame IDR re-encode (0.000s start keyframe, zero Open-GOP freeze, exact start & end sync)
     if not cut_success:

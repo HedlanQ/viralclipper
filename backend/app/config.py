@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # 0 = auto: 720 on Render cloud (weak shared CPU), 1080 on local PCs.
     CLIP_MAX_SHORT_SIDE: int = 0
 
+    # Clip cutting mode: "auto" = fast keyframe stream copy on Render cloud only,
+    # "on" = always stream copy, "off" = always exact re-encode.
+    CLIP_STREAM_COPY: str = "auto"
+
     # Silence detection
     SILENCE_THRESHOLD: int = -35  # dB
     SILENCE_MIN_DURATION: float = 0.7  # seconds
