@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     TARGET_CLIP_DURATION_MIN: int = 20
     TARGET_CLIP_DURATION_MAX: int = 40
 
+    # Output resolution cap (short side in px, e.g. 720 or 1080).
+    # 0 = auto: 720 on Render cloud (weak shared CPU), 1080 on local PCs.
+    CLIP_MAX_SHORT_SIDE: int = 0
+
     # Silence detection
     SILENCE_THRESHOLD: int = -35  # dB
     SILENCE_MIN_DURATION: float = 0.7  # seconds

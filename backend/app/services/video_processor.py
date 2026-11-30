@@ -12,6 +12,23 @@ from app.models import ClipInfo
 logger = logging.getLogger(__name__)
 
 
+def _get_scale_filter() -> str:
+    """
+    Build the scale filter for clip output.
+    Caps the short side (720 on Render cloud by default, 1080 locally) so the
+    weak free-tier CPU encodes ~2.25x fewer pixels. Never upscales.
+    Landscape is capped by width, vertical by width, so 9:16 clips stay sharp.
+    """
+    short_side = settings.CLIP_MAX_SHORT_SIDE
+    if short_side <= 0:
+        short_side = 720 if os.environ.get("RENDER") else 1080
+    long_side = round(short_side * 16 / 9 / 2) * 2
+    return (
+        f"scale='if(gt(iw,ih),min({long_side},iw),min({short_side},iw))':-2"
+        ":flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS"
+    )
+
+
 def get_video_duration(video_path: str) -> float:
     """
     Get the duration of a video file using ffprobe.
@@ -204,6 +221,7 @@ def _cut_single_clip(
         )
 
     cut_success = False
+    scale_filter = _get_scale_filter()
 
     # Fast Multi-Input Splice Cut (when dead-air pauses are excised)
     # Uses -ss {p_start} -t {dur} BEFORE each -i so FFmpeg jumps directly to each speech piece in 0.05s!
@@ -220,7 +238,7 @@ def _cut_single_clip(
                 dur = max(0.2, round(p_end - p_start, 2))
                 cmd.extend(["-ss", str(p_start), "-t", str(dur), "-i", video_path])
                 filter_parts.append(
-                    f"[{idx}:v]scale='if(gt(iw,ih),min(1920,iw),min(1080,iw))':-2:flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS[v{idx}];"
+                    f"[{idx}:v]{scale_filter}[v{idx}];"
                     f"[{idx}:a]aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS[a{idx}]"
                 )
                 inputs_concat += f"[v{idx}][a{idx}]"
@@ -278,7 +296,7 @@ def _cut_single_clip(
             "-ss", str(p_start),
             "-t", str(duration),
             "-i", video_path,
-            "-vf", "scale='if(gt(iw,ih),min(1920,iw),min(1080,iw))':-2:flags=fast_bilinear,format=yuv420p,setpts=PTS-STARTPTS",
+            "-vf", scale_filter,
             "-af", "aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS",
             "-c:v", "libx264",
             "-preset", "ultrafast",
