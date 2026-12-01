@@ -14,6 +14,8 @@
 /* Clean Solid Dark Studio Background + Smooth Scroll */
 html {
     scroll-behavior: smooth;
+    /* Keep anchor jumps (nav links) from hiding headings under the 64px sticky navbar */
+    scroll-padding-top: 4rem;
 }
 
 body {
@@ -33,17 +35,24 @@ body {
     padding-right: clamp(1.25rem, 4.5vw, 5.5rem);
 }
 
-/* Top Scroll Progress Neon Line */
-#scroll-progress-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    width: 0%;
-    z-index: 80;
-    background: linear-gradient(90deg, #E11D48 0%, #6366F1 55%, #10B981 100%);
-    box-shadow: 0 0 16px rgba(225, 29, 72, 0.9);
-    transition: width 60ms linear;
+/* Landing page: each scroll lands cleanly on the next full-screen panel.
+   Desktop only — on phones the panels are taller than the screen, so snapping would feel stuck. */
+/* 'clip' instead of Tailwind's overflow-x-hidden: looks the same, but 'hidden' turns the
+   wrapper into its own scroll box, which stops the page-level snapping from seeing the sections */
+#landing-page-view {
+    overflow-x: clip;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+    html.landing-snap {
+        scroll-snap-type: y mandatory;
+    }
+    html.landing-snap #landing-page-view > section {
+        scroll-snap-align: start;
+    }
+    html.landing-snap footer {
+        scroll-snap-align: end;
+    }
 }
 
 /* Custom scrollbar */

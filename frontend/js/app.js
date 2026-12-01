@@ -204,7 +204,6 @@ async function init() {
 
 function initScrollReveal() {
     const targets = document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right');
-    const progressBar = document.getElementById('scroll-progress-bar');
 
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
@@ -225,16 +224,11 @@ function initScrollReveal() {
         targets.forEach((el) => el.classList.add('is-visible'));
     }
 
-    // Continuous scroll-linked progress bar & subtle 3D parallax float
+    // Subtle 3D parallax float
     let ticking = false;
     window.addEventListener('scroll', () => {
         if (!ticking) {
             window.requestAnimationFrame(() => {
-                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
-                if (progressBar) {
-                    progressBar.style.width = `${pct}%`;
-                }
                 const vh = window.innerHeight || 800;
                 targets.forEach((el) => {
                     if (el.classList.contains('is-visible')) {
@@ -257,6 +251,8 @@ function showMainView(view) {
     currentMainView = view;
     // Studio gets the dimmed landing-style background on the full page
     document.body.classList.toggle('studio-active', view === 'studio');
+    // Landing page snaps section-by-section; the studio scrolls freely
+    document.documentElement.classList.toggle('landing-snap', view !== 'studio');
     if (view === 'studio') {
         if (landingPageView) landingPageView.classList.add('hidden');
         if (studioMainView) {
