@@ -255,6 +255,8 @@ function initScrollReveal() {
 
 function showMainView(view) {
     currentMainView = view;
+    // Studio gets the dimmed landing-style background on the full page
+    document.body.classList.toggle('studio-active', view === 'studio');
     if (view === 'studio') {
         if (landingPageView) landingPageView.classList.add('hidden');
         if (studioMainView) {

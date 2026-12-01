@@ -40,7 +40,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="css/styles.css?v=2.9">
+    <link rel="stylesheet" href="css/styles.css?v=3.0">
 </head>
 <body class="bg-dark-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-rose-500/30 selection:text-white">
 
@@ -598,13 +598,13 @@
             <div class="text-center mb-8 max-w-3xl mx-auto">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs font-semibold rounded-full mb-4 shadow-sm">
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                    <span>100% Free &amp; Open-Source AI Video Clipping Suite</span>
+                    <span>AI Clip Studio • 1 credit = 1 min of video</span>
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3.5 leading-[1.12]">
-                    Turn long videos into <span class="text-rose-500">raw viral-worthy short clips</span>
+                    Turn long videos into <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-rose-400 to-indigo-400">viral-worthy short clips</span>
                 </h2>
                 <p class="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                    Whisper V3 transcribes speech with word-level timestamps, FFmpeg excises silent dead-air pauses, and AI extracts the highest-retention moments ranked 0–100.
+                    Drop in a stream or podcast. We transcribe it, find the moments people will actually watch, score each one 0–100, and cut them into ready-to-post shorts.
                 </p>
             </div>
 
@@ -803,8 +803,8 @@
                                         <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
                                     </svg>
                                     <div>
-                                        <p class="font-semibold text-slate-200">Auto-Excise Dead Air</p>
-                                        <p class="text-[11px] text-slate-400">FFmpeg cuts silent pauses (&gt;0.8s) inside clips</p>
+                                        <p class="font-semibold text-slate-200">Cut Out Awkward Pauses</p>
+                                        <p class="text-[11px] text-slate-400">Trims silences longer than 0.8s inside clips</p>
                                     </div>
                                 </div>
                                 <label class="relative inline-flex items-center cursor-pointer shrink-0" aria-label="Toggle dead air removal">
@@ -818,29 +818,29 @@
                     <!-- Bento Card 2: 3-Stage AI Pipeline Architecture -->
                     <div class="bento-card rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-between shadow-xl">
                         <div>
-                            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">Architecture • Zero Re-Encode</span>
-                            <h3 class="text-base font-bold text-white mb-3.5">3-Stage Viral Extraction Pipeline</h3>
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">How It Works</span>
+                            <h3 class="text-base font-bold text-white mb-3.5">From Long Video to Shorts in 3 Steps</h3>
 
                             <div class="space-y-2.5 text-xs">
                                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
                                     <span class="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">01</span>
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">Whisper-Large-V3 Transcription</p>
-                                        <p class="text-[11px] text-slate-400 truncate">Groq LPU Cloud (3s) or Local faster-whisper</p>
+                                        <p class="font-semibold text-slate-200 truncate">Transcribe Every Word</p>
+                                        <p class="text-[11px] text-slate-400 truncate">Fast, accurate captions with word-level timing</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
                                     <span class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">02</span>
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">Gemini 2.0 Hook &amp; Retention Scoring</p>
-                                        <p class="text-[11px] text-slate-400 truncate">Ranks emotional peaks, hooks &amp; complete lessons</p>
+                                        <p class="font-semibold text-slate-200 truncate">Find the Viral Moments</p>
+                                        <p class="text-[11px] text-slate-400 truncate">Scores hooks, emotional peaks &amp; complete stories</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
                                     <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">03</span>
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">FFmpeg Keyframe-Locked Stream Cut</p>
-                                        <p class="text-[11px] text-slate-400 truncate">0.6s per clip • 0.000s audio sync • Ready for TikTok</p>
+                                        <p class="font-semibold text-slate-200 truncate">Cut Ready-to-Post Clips</p>
+                                        <p class="text-[11px] text-slate-400 truncate">Seconds per clip • In-sync audio • TikTok, Reels &amp; Shorts</p>
                                     </div>
                                 </div>
                             </div>
@@ -893,7 +893,7 @@
                     </div>
                     <div id="step-3" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-transparent text-slate-500 font-semibold transition-colors">
                         <div class="step-dot w-2 h-2 rounded-full bg-slate-600"></div>
-                        <span>3. FFmpeg Cut</span>
+                        <span>3. Cut Clips</span>
                     </div>
                 </div>
             </div>
@@ -1073,7 +1073,7 @@
                 <div class="flex items-center justify-between p-3.5 bg-dark-950 rounded-2xl border border-white/10">
                     <div>
                         <p class="font-semibold text-slate-200">Remove Dead Air &amp; Pauses</p>
-                        <p class="text-[11px] text-slate-400">FFmpeg excises silent gaps (&gt;0.8s) inside clips</p>
+                        <p class="text-[11px] text-slate-400">Trims silences longer than 0.8s inside clips</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" id="check-dead-air" class="sr-only peer" checked>
@@ -1251,6 +1251,6 @@
         </div>
     </footer>
 
-    <script src="js/app.js?v=3.5"></script>
+    <script src="js/app.js?v=3.6"></script>
 </body>
 </html>

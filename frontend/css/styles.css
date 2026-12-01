@@ -68,15 +68,29 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Clean flat studio cards */
+/* Studio cards: same glass look as the landing mockups, toned down for a work surface */
 .bento-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    transition: border-color 200ms ease;
+    background: linear-gradient(145deg, rgba(24, 24, 40, 0.82) 0%, rgba(12, 12, 20, 0.94) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 .bento-card:hover {
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(225, 29, 72, 0.35);
+    box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(225, 29, 72, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* Studio background (body gets .studio-active): landing aurora + grid, dimmed so it doesn't distract while working */
+body.studio-active {
+    background-attachment: fixed;
+    background-image:
+        radial-gradient(at 12% 4%, rgba(225, 29, 72, 0.09) 0px, transparent 42%),
+        radial-gradient(at 88% 12%, rgba(99, 102, 241, 0.09) 0px, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    background-position: center top;
 }
 
 /* Drop zone states */
