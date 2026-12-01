@@ -35,26 +35,6 @@ body {
     padding-right: clamp(1.25rem, 4.5vw, 5.5rem);
 }
 
-/* Landing page: each scroll lands cleanly on the next full-screen panel.
-   Desktop only — on phones the panels are taller than the screen, so snapping would feel stuck. */
-/* 'clip' instead of Tailwind's overflow-x-hidden: looks the same, but 'hidden' turns the
-   wrapper into its own scroll box, which stops the page-level snapping from seeing the sections */
-#landing-page-view {
-    overflow-x: clip;
-}
-
-@media (min-width: 1024px) and (min-height: 640px) {
-    html.landing-snap {
-        scroll-snap-type: y mandatory;
-    }
-    html.landing-snap #landing-page-view > section {
-        scroll-snap-align: start;
-    }
-    html.landing-snap footer {
-        scroll-snap-align: end;
-    }
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;

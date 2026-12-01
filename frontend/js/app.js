@@ -251,8 +251,6 @@ function showMainView(view) {
     currentMainView = view;
     // Studio gets the dimmed landing-style background on the full page
     document.body.classList.toggle('studio-active', view === 'studio');
-    // Landing page snaps section-by-section; the studio scrolls freely
-    document.documentElement.classList.toggle('landing-snap', view !== 'studio');
     if (view === 'studio') {
         if (landingPageView) landingPageView.classList.add('hidden');
         if (studioMainView) {
