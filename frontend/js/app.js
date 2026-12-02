@@ -42,7 +42,9 @@ const authState = {
     token: localStorage.getItem(AUTH_TOKEN_KEY) || '',
     loggedIn: false,
     username: '',
+    role: '',
     credits: 0,
+    usedCredits: 0,
 };
 
 // Settings loaded from localStorage
@@ -176,6 +178,9 @@ const creditCountText = document.getElementById('credit-count-text');
 const btnRefillCredits = document.getElementById('btn-refill-credits');
 const btnOpenLogin = document.getElementById('btn-open-login');
 const btnLogout = document.getElementById('btn-logout');
+const profileMenuWrapper = document.getElementById('profile-menu-wrapper');
+const btnProfileMenu = document.getElementById('btn-profile-menu');
+const profileDropdown = document.getElementById('profile-dropdown');
 const btnHeroLogin = document.getElementById('btn-hero-login');
 const btnHeroPreview = document.getElementById('btn-hero-preview');
 const btnPreviewBannerLogin = document.getElementById('btn-preview-banner-login');
@@ -296,7 +301,8 @@ function updateAuthUI() {
         }
         if (creditCountText) creditCountText.textContent = String(authState.credits);
         if (btnOpenLogin) btnOpenLogin.classList.add('hidden');
-        if (btnLogout) btnLogout.classList.remove('hidden');
+        if (profileMenuWrapper) profileMenuWrapper.classList.remove('hidden');
+        renderProfileMenu();
         if (previewModeBanner) previewModeBanner.classList.add('hidden');
         if (btnHeroLogin) btnHeroLogin.innerHTML = '<span>Enter Clipper Studio →</span>';
         if (btnOpenLatestClips) {
@@ -309,7 +315,8 @@ function updateAuthUI() {
             creditBadgeWrapper.classList.remove('flex');
         }
         if (btnOpenLogin) btnOpenLogin.classList.remove('hidden');
-        if (btnLogout) btnLogout.classList.add('hidden');
+        if (profileMenuWrapper) profileMenuWrapper.classList.add('hidden');
+        closeProfileMenu();
         if (previewModeBanner) previewModeBanner.classList.remove('hidden');
         if (btnHeroLogin) btnHeroLogin.innerHTML = '<span>Login to Studio</span>';
         if (btnOpenLatestClips) {
@@ -322,6 +329,66 @@ function updateAuthUI() {
             ? '← Landing Page'
             : (authState.loggedIn ? 'Open Studio →' : 'Preview Studio');
     }
+}
+
+// ─── Profile Menu ────────────────────────────────────────────────────────────
+
+function renderProfileMenu() {
+    const name = authState.username || 'admin';
+    const isAdmin = (authState.role || 'admin') === 'admin';
+    const initial = name.charAt(0).toUpperCase() || 'A';
+    const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
+    setText('profile-avatar', initial);
+    setText('profile-dropdown-avatar', initial);
+    setText('profile-username', name);
+    setText('profile-dropdown-username', name);
+    setText('profile-dropdown-role', isAdmin ? 'Administrator' : 'Member');
+    setText('profile-credits', String(authState.credits));
+    setText('profile-used-credits', String(authState.usedCredits || 0));
+    const badge = document.getElementById('profile-role-badge');
+    if (badge) badge.classList.toggle('hidden', !isAdmin);
+}
+
+function closeProfileMenu() {
+    if (profileDropdown) profileDropdown.classList.add('hidden');
+    if (btnProfileMenu) btnProfileMenu.setAttribute('aria-expanded', 'false');
+}
+
+function initProfileMenu() {
+    if (!btnProfileMenu || !profileDropdown) return;
+
+    btnProfileMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = profileDropdown.classList.contains('hidden');
+        if (opening) {
+            renderProfileMenu();
+            profileDropdown.classList.remove('hidden');
+            btnProfileMenu.setAttribute('aria-expanded', 'true');
+        } else {
+            closeProfileMenu();
+        }
+    });
+
+    // Close when clicking outside or pressing Escape
+    document.addEventListener('click', (e) => {
+        if (profileMenuWrapper && !profileMenuWrapper.contains(e.target)) closeProfileMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeProfileMenu();
+    });
+
+    profileDropdown.querySelectorAll('[data-profile-action]').forEach((item) => {
+        item.addEventListener('click', () => {
+            closeProfileMenu();
+            const action = item.getAttribute('data-profile-action');
+            if (action === 'clips' && btnOpenLatestClips) btnOpenLatestClips.click();
+            if (action === 'history' && btnOpenHistory) btnOpenHistory.click();
+            if (action === 'settings' && btnOpenSettings) btnOpenSettings.click();
+        });
+    });
 }
 
 async function initAuthSession() {
@@ -337,7 +404,9 @@ async function initAuthSession() {
             const data = await res.json();
             authState.loggedIn = true;
             authState.username = data.username;
+            authState.role = data.role || 'admin';
             authState.credits = data.credits;
+            authState.usedCredits = data.used_credits || 0;
             showMainView('studio');
             return;
         }
@@ -393,7 +462,9 @@ async function handleLoginSubmit(e) {
         authState.token = data.token;
         authState.loggedIn = true;
         authState.username = data.username;
+        authState.role = data.role || 'admin';
         authState.credits = data.credits;
+        authState.usedCredits = data.used_credits || 0;
         localStorage.setItem(AUTH_TOKEN_KEY, data.token);
         if (loginPassword) loginPassword.value = '';
         closeLoginModal();
@@ -436,6 +507,7 @@ async function handleRefillCredits() {
         if (res.ok) {
             const data = await res.json();
             authState.credits = data.credits;
+            if (typeof data.used_credits === 'number') authState.usedCredits = data.used_credits;
             updateAuthUI();
             showToast(`Added +${data.added} test credits! Balance: ${data.credits} credits.`, 'success');
         }
@@ -464,7 +536,11 @@ function initAuthListeners() {
         });
     }
     if (loginForm) loginForm.addEventListener('submit', handleLoginSubmit);
-    if (btnLogout) btnLogout.addEventListener('click', handleLogout);
+    if (btnLogout) btnLogout.addEventListener('click', () => {
+        closeProfileMenu();
+        handleLogout();
+    });
+    initProfileMenu();
     if (btnRefillCredits) btnRefillCredits.addEventListener('click', handleRefillCredits);
     if (btnHeroLogin) {
         btnHeroLogin.addEventListener('click', () => {
@@ -1108,6 +1184,7 @@ async function fetchResults(jobId) {
         const data = await res.json();
         if (typeof data.credits_remaining === 'number') {
             authState.credits = data.credits_remaining;
+            if (data.credits_deducted > 0) authState.usedCredits += data.credits_deducted;
             updateAuthUI();
             if (data.credits_deducted > 0) {
                 showToast(`Used ${data.credits_deducted} credit${data.credits_deducted !== 1 ? 's' : ''} • ${data.credits_remaining} credits left`, 'success');

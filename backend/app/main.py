@@ -366,6 +366,7 @@ async def auth_login(req: LoginRequest):
     return {
         "token": _get_auth_token(),
         "username": settings.ADMIN_USERNAME,
+        "role": "admin",
         "credits": state["credits"],
         "used_credits": state["used_credits"],
     }
@@ -377,6 +378,7 @@ async def auth_me(request: Request):
     state = _require_auth(request)
     return {
         "username": settings.ADMIN_USERNAME,
+        "role": "admin",
         "credits": state["credits"],
         "used_credits": state["used_credits"],
     }
