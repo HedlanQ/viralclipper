@@ -134,6 +134,7 @@ const btnSaveSettings = document.getElementById('btn-save-settings');
 
 // History Elements
 const btnOpenHistory = document.getElementById('btn-open-history');
+const btnOpenLatestClips = document.getElementById('btn-open-latest-clips');
 const btnCloseHistory = document.getElementById('btn-close-history');
 const btnClearHistory = document.getElementById('btn-clear-history');
 const historyModal = document.getElementById('history-modal');
@@ -298,6 +299,10 @@ function updateAuthUI() {
         if (btnLogout) btnLogout.classList.remove('hidden');
         if (previewModeBanner) previewModeBanner.classList.add('hidden');
         if (btnHeroLogin) btnHeroLogin.innerHTML = '<span>Enter Clipper Studio →</span>';
+        if (btnOpenLatestClips) {
+            btnOpenLatestClips.classList.remove('hidden');
+            btnOpenLatestClips.classList.add('flex');
+        }
     } else {
         if (creditBadgeWrapper) {
             creditBadgeWrapper.classList.add('hidden');
@@ -307,6 +312,10 @@ function updateAuthUI() {
         if (btnLogout) btnLogout.classList.add('hidden');
         if (previewModeBanner) previewModeBanner.classList.remove('hidden');
         if (btnHeroLogin) btnHeroLogin.innerHTML = '<span>Login to Studio</span>';
+        if (btnOpenLatestClips) {
+            btnOpenLatestClips.classList.add('hidden');
+            btnOpenLatestClips.classList.remove('flex');
+        }
     }
     if (switchViewLabel) {
         switchViewLabel.textContent = currentMainView === 'studio'
@@ -629,6 +638,11 @@ function initEventListeners() {
         settingsModal.classList.add('hidden');
         showToast('Settings saved successfully!', 'success');
     });
+
+    // My Clips: jump straight to the latest clips view
+    if (btnOpenLatestClips) {
+        btnOpenLatestClips.addEventListener('click', openLatestClips);
+    }
 
     // History Modal
     if (btnOpenHistory) {
@@ -1303,6 +1317,33 @@ function renderHistoryModal() {
             }
         });
     });
+}
+
+// Open the most recent run's clips (previews, downloads, save folder) without processing again.
+async function openLatestClips() {
+    const latest = getHistory()[0];
+    if (!latest || !latest.clips || latest.clips.length === 0) {
+        showToast('No clips yet. Process a video first.', 'error');
+        return;
+    }
+    if (currentMainView !== 'studio') showMainView('studio');
+    renderResults(latest);
+    switchState('results');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Render's free disk is wiped on restart, so older clip files may be gone even though history remembers them.
+    try {
+        const first = latest.clips[0];
+        const fname = first && (first.filename || `clip_${String(first.rank).padStart(2, '0')}_score${first.virality_score}.mp4`);
+        if (fname) {
+            const res = await fetch(`${API_BASE}/api/clips/${latest.job_id}/${fname}`, { method: 'HEAD' });
+            if (res.status === 404) {
+                showToast('These clips expired when the server restarted. Previews and downloads won\'t work; process the video again.', 'error');
+            }
+        }
+    } catch (e) {
+        console.warn('Could not check clip files:', e);
+    }
 }
 
 function renderResults(data) {
