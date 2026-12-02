@@ -198,6 +198,7 @@ async function init() {
     initAuthListeners();
     initScrollReveal();
     updateHistoryBadge();
+    initSaveFolder();
     await initAuthSession();
     await checkBackendHealth();
 }
@@ -578,6 +579,14 @@ function initEventListeners() {
     }
     if (btnDownloadSelected) {
         btnDownloadSelected.addEventListener('click', handleDownloadSelected);
+    }
+    const btnChooseSaveFolder = document.getElementById('btn-choose-save-folder');
+    if (btnChooseSaveFolder) {
+        btnChooseSaveFolder.addEventListener('click', chooseSaveFolder);
+    }
+    const btnResetSaveFolder = document.getElementById('btn-reset-save-folder');
+    if (btnResetSaveFolder) {
+        btnResetSaveFolder.addEventListener('click', resetSaveFolder);
     }
 
     // Settings Modal
@@ -1394,6 +1403,163 @@ function updateSelectedCountUI() {
     }
 }
 
+// ─── Save Folder (pick once, clips save straight into it) ───────────────────
+// Uses the File System Access API (Chrome, Edge, Brave, Opera, Comet...).
+// The chosen folder handle is kept in IndexedDB so it survives page reloads.
+// Browsers without the API (Firefox, Safari) keep the normal download flow.
+
+const SAVE_FOLDER_SUPPORTED = typeof window.showDirectoryPicker === 'function';
+const SAVE_FOLDER_DB = 'viralclipper';
+const SAVE_FOLDER_STORE = 'settings';
+const SAVE_FOLDER_KEY = 'saveFolderHandle';
+let saveFolderHandle = null;
+
+function openSaveFolderDb() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(SAVE_FOLDER_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(SAVE_FOLDER_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveFolderDbGet() {
+    const db = await openSaveFolderDb();
+    return new Promise((resolve, reject) => {
+        const req = db.transaction(SAVE_FOLDER_STORE, 'readonly').objectStore(SAVE_FOLDER_STORE).get(SAVE_FOLDER_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveFolderDbSet(value) {
+    const db = await openSaveFolderDb();
+    return new Promise((resolve, reject) => {
+        const store = db.transaction(SAVE_FOLDER_STORE, 'readwrite').objectStore(SAVE_FOLDER_STORE);
+        const req = value ? store.put(value, SAVE_FOLDER_KEY) : store.delete(SAVE_FOLDER_KEY);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function updateSaveFolderUI() {
+    const btn = document.getElementById('btn-choose-save-folder');
+    const label = document.getElementById('save-folder-label');
+    const resetBtn = document.getElementById('btn-reset-save-folder');
+    if (!btn) return;
+    btn.classList.toggle('hidden', !SAVE_FOLDER_SUPPORTED);
+    if (label) {
+        label.textContent = saveFolderHandle ? `Saving to: ${saveFolderHandle.name}` : 'Choose Save Folder';
+    }
+    btn.title = saveFolderHandle
+        ? 'Clips save straight into this folder. Click to change it.'
+        : 'Pick a folder once, and every clip saves straight into it';
+    if (resetBtn) resetBtn.classList.toggle('hidden', !saveFolderHandle);
+}
+
+async function initSaveFolder() {
+    if (!SAVE_FOLDER_SUPPORTED) {
+        updateSaveFolderUI();
+        return;
+    }
+    try {
+        saveFolderHandle = await saveFolderDbGet();
+    } catch (e) {
+        console.warn('Could not load saved folder:', e);
+        saveFolderHandle = null;
+    }
+    updateSaveFolderUI();
+}
+
+async function chooseSaveFolder() {
+    if (!SAVE_FOLDER_SUPPORTED) return;
+    try {
+        const handle = await window.showDirectoryPicker({
+            id: 'viralclipper-clips',
+            mode: 'readwrite',
+            startIn: saveFolderHandle || 'videos',
+        });
+        saveFolderHandle = handle;
+        await saveFolderDbSet(handle);
+        updateSaveFolderUI();
+        showToast(`Clips will now save to "${handle.name}"`, 'success');
+    } catch (e) {
+        if (e && e.name === 'AbortError') return; // user closed the picker
+        console.warn('Folder picker failed:', e);
+        showToast('Could not use that folder. Try another one.', 'error');
+    }
+}
+
+async function resetSaveFolder() {
+    saveFolderHandle = null;
+    try {
+        await saveFolderDbSet(null);
+    } catch (e) {
+        console.warn('Could not clear saved folder:', e);
+    }
+    updateSaveFolderUI();
+    showToast('Save folder cleared. Clips will download normally.', 'success');
+}
+
+// Must be called straight from a click (before other awaits) so the browser can show its permission prompt.
+async function ensureSaveFolderPermission() {
+    if (!saveFolderHandle) return false;
+    try {
+        const opts = { mode: 'readwrite' };
+        if ((await saveFolderHandle.queryPermission(opts)) === 'granted') return true;
+        return (await saveFolderHandle.requestPermission(opts)) === 'granted';
+    } catch (e) {
+        console.warn('Folder permission check failed:', e);
+        return false;
+    }
+}
+
+async function getFreeFileName(dirHandle, filename) {
+    const dot = filename.lastIndexOf('.');
+    const base = dot > 0 ? filename.slice(0, dot) : filename;
+    const ext = dot > 0 ? filename.slice(dot) : '';
+    for (let n = 1; n < 1000; n++) {
+        const candidate = n === 1 ? filename : `${base} (${n})${ext}`;
+        try {
+            await dirHandle.getFileHandle(candidate);
+        } catch (e) {
+            if (e && e.name === 'NotFoundError') return candidate;
+            throw e;
+        }
+    }
+    return `${base}-${Date.now()}${ext}`;
+}
+
+async function saveClipToFolder(clipUrl, filename) {
+    const res = await fetch(`${clipUrl}?download=true`);
+    if (!res.ok || !res.body) throw new Error(`Clip fetch failed (HTTP ${res.status})`);
+    const name = await getFreeFileName(saveFolderHandle, filename || 'clip.mp4');
+    const fileHandle = await saveFolderHandle.getFileHandle(name, { create: true });
+    const writable = await fileHandle.createWritable();
+    await res.body.pipeTo(writable); // closes the file when done
+    return name;
+}
+
+// Save into the chosen folder when one is set; otherwise (or on any problem) fall back to a normal download.
+async function downloadClip(clipUrl, filename, { permissionGranted } = {}) {
+    if (SAVE_FOLDER_SUPPORTED && saveFolderHandle) {
+        const allowed = permissionGranted ?? (await ensureSaveFolderPermission());
+        if (allowed) {
+            try {
+                const savedName = await saveClipToFolder(clipUrl, filename);
+                showToast(`Saved ${savedName} to "${saveFolderHandle.name}"`, 'success');
+                return true;
+            } catch (e) {
+                console.warn('Saving to folder failed, using normal download:', e);
+                showToast('Could not save to your folder, so it is downloading normally instead.', 'error');
+            }
+        }
+    }
+    downloadClipFile(clipUrl, filename);
+    showToast(`Downloading ${filename}...`, 'success');
+    return true;
+}
+
 function downloadClipFile(clipUrl, filename) {
     const downloadUrl = `${clipUrl}?download=true`;
     const link = document.createElement('a');
@@ -1411,13 +1577,16 @@ async function handleDownloadSelected() {
     const filenames = Array.from(selectedClipsSet);
     const jobId = currentResultsData.job_id;
 
+    // Ask for folder permission once, right away while the click still counts
+    const folderAllowed = SAVE_FOLDER_SUPPORTED && saveFolderHandle ? await ensureSaveFolderPermission() : false;
+
     showToast(`Downloading ${filenames.length} selected clip(s)...`, 'success');
     if (btnDownloadSelected) btnDownloadSelected.disabled = true;
 
     for (let i = 0; i < filenames.length; i++) {
         const fname = filenames[i];
         const clipUrl = `${API_BASE}/api/clips/${jobId}/${fname}`;
-        downloadClipFile(clipUrl, fname);
+        await downloadClip(clipUrl, fname, { permissionGranted: folderAllowed });
         if (i < filenames.length - 1) {
             await new Promise((r) => setTimeout(r, 400));
         }
@@ -1749,10 +1918,16 @@ function createClipCard(clip, jobId) {
         });
     }
 
-    // Native <a href="...?download=true" download="..."> handles the download directly on user click
+    // With a save folder chosen, save straight into it; otherwise the native
+    // <a href="...?download=true" download="..."> link downloads as usual.
     const btnDownload = card.querySelector('.btn-download');
     if (btnDownload) {
-        btnDownload.addEventListener('click', () => {
+        btnDownload.addEventListener('click', (e) => {
+            if (SAVE_FOLDER_SUPPORTED && saveFolderHandle) {
+                e.preventDefault();
+                downloadClip(clipUrl, filename);
+                return;
+            }
             showToast(`Downloading ${filename}...`, 'success');
         });
     }

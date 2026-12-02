@@ -950,6 +950,16 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <!-- Save folder: pick once, clips save straight into it (hidden in browsers without folder support) -->
+                    <div class="flex items-center">
+                        <button id="btn-choose-save-folder" type="button" class="hidden cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 bg-dark-700 hover:bg-dark-600 border border-white/10 rounded-xl text-xs text-slate-200 font-semibold transition-colors duration-200 max-w-[220px]">
+                            <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                            </svg>
+                            <span id="save-folder-label" class="truncate">Choose Save Folder</span>
+                        </button>
+                        <button id="btn-reset-save-folder" type="button" class="hidden cursor-pointer ml-1 px-2 py-2 text-slate-500 hover:text-white text-xs rounded-lg transition-colors" title="Stop saving to this folder and download normally" aria-label="Clear save folder">&times;</button>
+                    </div>
                     <button id="btn-download-selected" type="button" disabled class="cursor-pointer px-4 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-xs transition-colors duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -1250,6 +1260,6 @@
         </div>
     </footer>
 
-    <script src="js/app.js?v=3.8"></script>
+    <script src="js/app.js?v=3.9"></script>
 </body>
 </html>
