@@ -30,6 +30,7 @@ class ClipInfo(BaseModel):
     reason: str
     filename: str = ""
     thumbnail_time: float = 0.0
+    category: str = ""  # e.g. Funny, Hot Take, Lesson (set by the smart picker)
 
 
 class ProcessingResult(BaseModel):

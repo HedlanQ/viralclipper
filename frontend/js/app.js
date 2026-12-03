@@ -1683,6 +1683,16 @@ async function downloadClip(clipUrl, filename, { permissionGranted } = {}) {
     return true;
 }
 
+// Small label showing why the smart picker chose a clip (Funny, Hot Take, Lesson...)
+const CATEGORY_EMOJI = {
+    'Funny': '😂', 'Hot Take': '🔥', 'Shocking': '😱', 'Emotional': '🥹', 'Story': '📖',
+    'Hype': '⚡', 'Lesson': '💡', 'Debate': '🗣️', 'Relatable': '🙋', 'Satisfying': '✨',
+};
+function categoryBadgeHtml(category) {
+    if (!category || !CATEGORY_EMOJI[category]) return '';
+    return `<span class="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-[11px] font-semibold">${CATEGORY_EMOJI[category]} ${escapeHtml(category)}</span>`;
+}
+
 function downloadClipFile(clipUrl, filename) {
     const downloadUrl = `${clipUrl}?download=true`;
     const link = document.createElement('a');
@@ -1912,6 +1922,7 @@ function createClipCard(clip, jobId) {
                 </span>
             </div>
 
+            ${categoryBadgeHtml(clip.category)}
             <div class="flex items-start justify-between gap-2 mb-2.5">
                 <h3 class="clip-card-title font-bold text-sm sm:text-base text-white flex-1 leading-snug">${escapeHtml(clip.title)}</h3>
             </div>

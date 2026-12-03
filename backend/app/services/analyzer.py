@@ -45,6 +45,59 @@ LESSON_TAKEAWAY_MARKERS = [
     "more about operation", "simple concept", "successful business",
 ]
 
+# 4. Smart-picks marker groups: clip-worthy moments beyond lessons (word-boundary matched).
+#    Only used when the smart picker runs the local engine (SMART_PICKS on).
+SMART_MARKER_GROUPS = {
+    "Funny": [
+        "haha", "hahaha", "lol", "lmao", "that's hilarious", "i'm dead", "bro what", "dude",
+        "you're joking", "i can't breathe", "funniest", "so funny", "what the heck", "shut up",
+    ],
+    "Shocking": [
+        "no way", "can't believe", "i couldn't believe", "plot twist", "turns out", "never seen",
+        "the craziest", "insane", "exposed", "caught", "lied", "scam", "nobody knows", "wait what",
+    ],
+    "Emotional": [
+        "i cried", "crying", "tears", "passed away", "i miss", "it hurt", "heartbroken", "so proud",
+        "grateful", "i was scared", "i love you", "broke my heart", "lowest point",
+    ],
+    "Hype": [
+        "let's go", "let's gooo", "oh my god", "holy", "clutch", "we won", "no shot", "lets go",
+        "gg", "massive", "huge win",
+    ],
+    "Story": [
+        "one day", "i remember", "this one time", "true story", "so i was", "story time",
+        "back when", "years ago", "the first time",
+    ],
+    "Hot Take": [
+        "unpopular opinion", "hot take", "overrated", "underrated", "controversial", "i disagree",
+        "people need to", "i don't care what", "honestly", "be real",
+    ],
+}
+_SMART_MARKER_RES = {
+    cat: re.compile(r"\b(?:" + "|".join(re.escape(m) for m in markers) + r")\b", re.IGNORECASE)
+    for cat, markers in SMART_MARKER_GROUPS.items()
+}
+
+
+def _smart_bonus(full_text: str, energy_boost: float) -> tuple[float, str]:
+    """Extra points for non-lesson clip-worthy signals, plus the best-fitting category."""
+    bonus = 0.0
+    hits_by_cat = {}
+    for cat, rx in _SMART_MARKER_RES.items():
+        hits = len(rx.findall(full_text))
+        if hits:
+            hits_by_cat[cat] = hits
+            bonus += min(10.0, hits * 4.0)
+    bonus = min(20.0, bonus)
+    if full_text.count("!") >= 2 or full_text.count("?") >= 3:
+        bonus += 3.0
+    if energy_boost > 0:
+        bonus += min(14.0, energy_boost * 0.8)
+
+    category = max(hits_by_cat, key=hits_by_cat.get) if hits_by_cat else ""
+    return bonus, category
+
+
 # Short reaction / tail-end fragments that refer to a previous sentence and shouldn't start a clip
 REACTION_TAIL_STARTERS = (
     "it's pointless", "it would probably", "that's how they", "they won't",
@@ -356,9 +409,13 @@ def analyze_transcript_heuristic(
     min_duration: int = 20,
     max_duration: int = 40,
     words: Optional[list[dict]] = None,
+    energy_events: Optional[list[dict]] = None,
+    smart: bool = False,
 ) -> list[ClipInfo]:
     """
     Narrative & Lesson-Aware Analyzer (20-40s).
+    With smart=True it also rewards funny/shocking/emotional/hype/story/hot-take
+    moments and audio energy spikes, and labels each clip with a category.
     Guarantees every clip starts at a clean sentence and finishes the entire closing thought.
     """
     logger.info(
@@ -445,6 +502,21 @@ def analyze_transcript_heuristic(
             if 2.2 <= words_per_sec <= 4.0:
                 raw_score += 4.0
 
+            # 7. Smart picks: non-lesson clip-worthy moments + audio hype
+            category = ""
+            if smart:
+                from app.services.audio_energy import energy_boost_for_window
+                boost = energy_boost_for_window(energy_events or [], seg_start, raw_end)
+                extra, category = _smart_bonus(full_text, boost)
+                raw_score += extra
+                if extra > 0 and category:
+                    reasons.append(f"{category.lower()} moment")
+                elif boost > 0:
+                    reasons.append("audio energy spike")
+                if not category:
+                    # No funny/shocking/etc. words: label by lesson words first, then by loud audio
+                    category = "Lesson" if lesson_hits else ("Hype" if boost >= 10 else "")
+
             if best_candidate_for_i is None or raw_score > best_candidate_for_i["raw_score"]:
                 safe_end = _compute_safe_end_time(segments, j, video_duration)
                 title = _generate_lesson_title(full_text)
@@ -453,6 +525,8 @@ def analyze_transcript_heuristic(
                     if reasons
                     else "Self-contained insight with complete start and finish."
                 )
+                if smart and category and category != "Lesson":
+                    reason_str = f"Stand-out {category.lower()} moment: " + ", ".join(reasons) + "."
                 best_candidate_for_i = {
                     "start_time": seg_start,
                     "end_time": safe_end,
@@ -461,6 +535,7 @@ def analyze_transcript_heuristic(
                     "title": title,
                     "text": full_text,
                     "reason": reason_str,
+                    "category": category,
                 }
 
         if best_candidate_for_i and best_candidate_for_i["raw_score"] >= 62.0:
@@ -548,6 +623,7 @@ def analyze_transcript_heuristic(
                     end_time=item["end_time"],
                     duration=item["duration"],
                     reason=item["reason"],
+                    category=item.get("category", ""),
                     thumbnail_time=item["start_time"] + (item["duration"] / 2),
                 )
             )

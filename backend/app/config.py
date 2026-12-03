@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     # "on" = always stream copy, "off" = always exact re-encode.
     CLIP_STREAM_COPY: str = "auto"
 
+    # Smart clip picker: "on" = Gemini -> Groq -> local engine (any clip-worthy moment),
+    # "off" = the previous lesson-focused picker.
+    SMART_PICKS: str = "on"
+    GEMINI_MODEL: str = ""  # comma list to try in order; empty = built-in defaults
+    GROQ_LLM_MODEL: str = ""  # comma list to try in order; empty = built-in defaults
+    AI_PICK_TIMEOUT: int = 60  # seconds per AI request
+    GROQ_MAX_PROMPT_TOKENS: int = 6000  # skip Groq above this (free tier per-minute token cap)
+
     # Silence detection
     SILENCE_THRESHOLD: int = -35  # dB
     SILENCE_MIN_DURATION: float = 0.7  # seconds

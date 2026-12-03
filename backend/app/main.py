@@ -31,7 +31,9 @@ from app.models import (
     RefillRequest,
 )
 from app.services.transcription import transcribe_video
-from app.services.analyzer import analyze_transcript, extract_clip_transcript
+from app.services.analyzer import extract_clip_transcript
+from app.services.smart_picker import pick_clips
+from app.services.audio_energy import detect_energy_spikes
 from app.services.caption_generator import (
     generate_viral_captions,
     populate_clips_viral_captions,
@@ -225,8 +227,11 @@ async def process_video_pipeline(job_id: str):
                     f"Transcribing audio part {chunk_idx} of {total_chunks} via Groq Cloud...",
                 )
 
-        transcript = await asyncio.to_thread(
-            transcribe_video, video_path, groq_key, on_transcribe_progress
+        # Audio hype scan runs alongside transcription (CPU vs network), so it adds ~no wait.
+        smart_on = (settings.SMART_PICKS or "on").strip().lower() != "off"
+        transcript, energy_events = await asyncio.gather(
+            asyncio.to_thread(transcribe_video, video_path, groq_key, on_transcribe_progress),
+            asyncio.to_thread(detect_energy_spikes, video_path) if smart_on else asyncio.sleep(0, result=[]),
         )
         update_status(job_id, "transcribing", 60, "Speech transcription complete!")
 
@@ -235,21 +240,24 @@ async def process_video_pipeline(job_id: str):
                 "No speech was detected in this video. Please upload a video with audible speech."
             )
 
-        # Step 4: Analyze with AI
-        ai_desc = "Gemini AI" if api_key else "AI Content Analyzer"
-        update_status(job_id, "analyzing", 68, f"{ai_desc} is identifying viral moments...")
-        clips = await asyncio.to_thread(
-            analyze_transcript,
+        # Step 4: Pick clips (smart picker: Gemini -> Groq -> local engine; SMART_PICKS=off = previous picker)
+        update_status(job_id, "analyzing", 68, "AI is finding the most clip-worthy moments...")
+        clips, pick_engine = await asyncio.to_thread(
+            pick_clips,
             transcript["segments"],
             duration,
             silence_segments,
-            api_key=api_key,
+            gemini_key=api_key,
+            groq_key=groq_key,
             min_duration=min_dur,
             max_duration=max_dur,
             words=transcript.get("words"),
+            energy_events=energy_events,
         )
+        engine_label = {"gemini": "Gemini AI", "groq": "Groq AI"}.get(pick_engine, "Local engine")
+        logger.info(f"Job {job_id}: clips picked by {pick_engine}")
         update_status(
-            job_id, "analyzing", 80, f"Found {len(clips)} high-potential viral moments!"
+            job_id, "analyzing", 80, f"{engine_label} found {len(clips)} high-potential viral moments!"
         )
 
         if not clips:
@@ -293,7 +301,7 @@ async def process_video_pipeline(job_id: str):
             )
             if synced:
                 clip.transcript = synced
-                if not api_key:
+                if pick_engine in ("local", "legacy") and not (pick_engine == "legacy" and api_key):
                     clip.description = synced
 
         update_status(job_id, "cutting", 96, "Generating viral in-video captions...")

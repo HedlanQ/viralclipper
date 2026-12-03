@@ -298,18 +298,31 @@ def _call_groq_captions(user_prompt: str, groq_api_key: str) -> str:
 
 
 def _call_gemini_captions(user_prompt: str, gemini_api_key: str) -> str:
-    """Call Google Gemini 2.0 Flash with Master Prompt for viral captions."""
+    """Call Google Gemini (current Flash model, 30s limit) with Master Prompt for viral captions."""
+    from app.services.smart_picker import DEFAULT_GEMINI_MODELS, _model_list
+
     genai.configure(api_key=gemini_api_key.strip())
-    model = genai.GenerativeModel(
-        "gemini-2.0-flash",
-        system_instruction=MASTER_CAPTION_SYSTEM_PROMPT,
-        generation_config={
-            "temperature": 0.85,
-            "response_mime_type": "application/json",
-        },
-    )
-    response = model.generate_content(user_prompt)
-    return response.text
+    last_err: Optional[Exception] = None
+    for model_name in _model_list(settings.GEMINI_MODEL, DEFAULT_GEMINI_MODELS):
+        model = genai.GenerativeModel(
+            model_name,
+            system_instruction=MASTER_CAPTION_SYSTEM_PROMPT,
+            generation_config={
+                "temperature": 0.85,
+                "response_mime_type": "application/json",
+            },
+        )
+        try:
+            # Time limit so a slow or unreachable Gemini can never stall a job
+            response = model.generate_content(user_prompt, request_options={"timeout": 30})
+            return response.text
+        except Exception as e:
+            last_err = e
+            msg = str(e).lower()
+            if "not found" in msg or "404" in msg:
+                continue  # model not available on this key: try the next one
+            raise
+    raise RuntimeError(f"No Gemini caption model available ({last_err})")
 
 
 def generate_viral_captions(
