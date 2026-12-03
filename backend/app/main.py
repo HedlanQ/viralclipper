@@ -469,10 +469,11 @@ async def upload_video(request: Request, file: UploadFile = File(...)):
 
 
 @app.post("/api/youtube")
-async def process_youtube(req: YouTubeRequest):
+async def process_youtube(req: YouTubeRequest, http_request: Request):
     """
     Download a video from a YouTube URL and prepare it for viral clipping.
     """
+    _require_auth(http_request)
     if not is_valid_youtube_url(req.url):
         raise HTTPException(
             status_code=400,
@@ -518,9 +519,11 @@ async def process_youtube(req: YouTubeRequest):
 async def start_processing(
     job_id: str,
     background_tasks: BackgroundTasks,
+    http_request: Request,
     request: Optional[ProcessRequest] = None,
 ):
     """Start processing a previously uploaded video with optional custom settings."""
+    _require_auth(http_request)
     if job_id not in jobs:
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -540,8 +543,9 @@ async def start_processing(
 
 
 @app.get("/api/status/{job_id}")
-async def get_status(job_id: str):
+async def get_status(job_id: str, http_request: Request):
     """Get the current processing status of a job."""
+    _require_auth(http_request)
     if job_id not in jobs:
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -556,8 +560,9 @@ async def get_status(job_id: str):
 
 
 @app.get("/api/results/{job_id}")
-async def get_results(job_id: str):
+async def get_results(job_id: str, http_request: Request):
     """Get the processing results for a completed job."""
+    _require_auth(http_request)
     if job_id not in jobs:
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -689,8 +694,9 @@ async def serve_clip(request: Request, job_id: str, clip_filename: str, download
 
 
 @app.post("/api/captions/generate", response_model=CaptionGenerateResponse)
-async def api_generate_captions(req: CaptionGenerateRequest):
+async def api_generate_captions(req: CaptionGenerateRequest, http_request: Request):
     """Generate or refine 5-10 viral in-video captions + Best Pick for a clip transcript."""
+    _require_auth(http_request)
     if not req.transcript or not req.transcript.strip():
         raise HTTPException(status_code=400, detail="Clip transcript is required.")
 
@@ -712,8 +718,9 @@ async def api_generate_captions(req: CaptionGenerateRequest):
 
 
 @app.delete("/api/job/{job_id}")
-async def delete_job(job_id: str):
+async def delete_job(job_id: str, http_request: Request):
     """Clean up all files for a job."""
+    _require_auth(http_request)
     if job_id not in jobs:
         raise HTTPException(status_code=404, detail="Job not found")
 

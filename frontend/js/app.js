@@ -391,6 +391,11 @@ function initProfileMenu() {
     });
 }
 
+// Login token header for protected API calls (process, status, results, captions...)
+function authHeaders() {
+    return authState.token ? { 'Authorization': `Bearer ${authState.token}` } : {};
+}
+
 async function initAuthSession() {
     if (!authState.token) {
         showMainView('landing');
@@ -1055,7 +1060,7 @@ function uploadFile(file) {
 async function downloadFromYouTube(url) {
     const res = await fetch(`${API_BASE}/api/youtube`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ url: url }),
     });
 
@@ -1084,7 +1089,7 @@ async function startProcessing(jobId) {
 
         const res = await fetch(`${API_BASE}/api/process/${jobId}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
             body: JSON.stringify(payload),
         });
 
@@ -1109,7 +1114,7 @@ function startPolling(jobId) {
 
     pollInterval = setInterval(async () => {
         try {
-            const res = await fetch(`${API_BASE}/api/status/${jobId}`);
+            const res = await fetch(`${API_BASE}/api/status/${jobId}`, { headers: authHeaders() });
             if (res.status === 404) {
                 stopPolling();
                 stopMessageRotation();
@@ -1178,7 +1183,7 @@ function updateProgressUI(status) {
 
 async function fetchResults(jobId) {
     try {
-        const res = await fetch(`${API_BASE}/api/results/${jobId}`);
+        const res = await fetch(`${API_BASE}/api/results/${jobId}`, { headers: authHeaders() });
         if (!res.ok) throw new Error('Failed to fetch results');
 
         const data = await res.json();
@@ -1814,7 +1819,7 @@ async function requestViralCaptionsUpdate(feedback = null) {
     try {
         const res = await fetch(`${API_BASE}/api/captions/generate`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
             body: JSON.stringify({
                 transcript,
                 feedback: feedback || null,
