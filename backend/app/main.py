@@ -594,6 +594,44 @@ def _read_file_chunk(path: str, start: int, length: int) -> bytes:
         return f.read(length)
 
 
+@app.get("/api/clips/{job_id}/zip")
+async def download_clips_zip(job_id: str, files: str = ""):
+    """
+    Bundle selected clips into one .zip (no compression, so it's fast) for browsers
+    that can't save several files into a chosen folder. Defined before the
+    single-clip route so "zip" isn't treated as a clip filename.
+    """
+    import zipfile
+    from fastapi.responses import FileResponse
+    from starlette.background import BackgroundTask
+
+    safe_job_id = os.path.basename(job_id)
+    job_dir = os.path.join(settings.OUTPUT_DIR, safe_job_id)
+    names = []
+    for raw in files.split(","):
+        name = os.path.basename(raw.strip())
+        if name and name.lower().endswith(".mp4") and os.path.isfile(os.path.join(job_dir, name)) and name not in names:
+            names.append(name)
+    if not names:
+        raise HTTPException(status_code=404, detail="No matching clip files found (they may have expired).")
+
+    os.makedirs(settings.TEMP_DIR, exist_ok=True)
+    zip_path = os.path.join(settings.TEMP_DIR, f"clips_{safe_job_id}_{uuid.uuid4().hex[:8]}.zip")
+
+    def _build_zip():
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as zf:
+            for name in names:
+                zf.write(os.path.join(job_dir, name), arcname=name)
+
+    await asyncio.to_thread(_build_zip)
+    return FileResponse(
+        zip_path,
+        media_type="application/zip",
+        filename=f"viralclipper_{safe_job_id}_{len(names)}_clips.zip",
+        background=BackgroundTask(lambda: os.path.exists(zip_path) and os.remove(zip_path)),
+    )
+
+
 @app.api_route("/api/clips/{job_id}/{clip_filename}", methods=["GET", "HEAD"])
 async def serve_clip(request: Request, job_id: str, clip_filename: str, download: bool = False):
     """
