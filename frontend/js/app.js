@@ -1611,6 +1611,16 @@ function downloadClipsZip(jobId, filenames) {
     setTimeout(() => link.remove(), 1000);
 }
 
+// Small label showing why the smart picker chose a clip (Funny, Hot Take, Lesson...)
+const CATEGORY_EMOJI = {
+    'Funny': '😂', 'Hot Take': '🔥', 'Shocking': '😱', 'Emotional': '🥹', 'Story': '📖',
+    'Hype': '⚡', 'Lesson': '💡', 'Debate': '🗣️', 'Relatable': '🙋', 'Satisfying': '✨',
+};
+function categoryBadgeHtml(category) {
+    if (!category || !CATEGORY_EMOJI[category]) return '';
+    return `<span class="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-[11px] font-semibold">${CATEGORY_EMOJI[category]} ${escapeHtml(category)}</span>`;
+}
+
 function downloadClipFile(clipUrl, filename) {
     const downloadUrl = `${clipUrl}?download=true`;
     const link = document.createElement('a');
