@@ -253,7 +253,16 @@ function initScrollReveal() {
 
 // ─── Landing Page, Auth & Credits ────────────────────────────────────────────
 
+// Landing page is switched off for now (its marketing copy over-promised).
+// Set to true to bring it back; all landing code and markup are still in place.
+const LANDING_PAGE_ENABLED = false;
+
 function showMainView(view) {
+    if (!LANDING_PAGE_ENABLED) {
+        view = 'studio';
+        if (btnSwitchView) btnSwitchView.style.display = 'none';
+        if (landingNavLinks) landingNavLinks.style.display = 'none';
+    }
     currentMainView = view;
     // Studio gets the dimmed landing-style background on the full page
     document.body.classList.toggle('studio-active', view === 'studio');
