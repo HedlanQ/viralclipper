@@ -39,7 +39,26 @@ CATEGORIES = [
 
 DEFAULT_GEMINI_MODELS = "gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash"
 DEFAULT_GROQ_MODELS = "llama-3.3-70b-versatile,openai/gpt-oss-120b"
-MAX_CLIPS = 6
+MAX_CLIPS = 6          # "Auto": the best 3-6
+MAX_CLIPS_LIMIT = 10   # highest choice offered; keeps AI answers small for free tiers
+SECONDS_PER_CLIP = 90  # length cap: about 1 clip per 1.5 minutes of video
+
+
+def resolve_max_clips(requested, video_duration: float) -> int:
+    """
+    Turn the user's "up to N clips" choice into a safe number.
+    None/0/invalid = Auto (6). Otherwise 1-10, and never more than the video can
+    honestly hold (about 1 per 1.5 minutes, minimum 3) so short videos aren't padded.
+    """
+    try:
+        n = int(requested) if requested is not None else 0
+    except (TypeError, ValueError):
+        n = 0
+    if n <= 0:
+        return MAX_CLIPS
+    n = min(n, MAX_CLIPS_LIMIT)
+    length_cap = max(3, int((video_duration or 0) // SECONDS_PER_CLIP))
+    return max(1, min(n, length_cap))
 
 
 class AIRequestError(Exception):
@@ -90,10 +109,12 @@ def _format_energy(events: list[dict]) -> str:
     )
 
 
-def build_prompt(segments, video_duration, energy_events, min_dur, max_dur) -> str:
+def build_prompt(segments, video_duration, energy_events, min_dur, max_dur, max_clips=MAX_CLIPS) -> str:
+    low = min(3, max_clips)
+    count_text = f"{low} to {max_clips}" if max_clips > low else f"up to {max_clips}"
     return f"""You are a top short-form video editor who clips podcasts, livestreams, vlogs and lifestyle videos for TikTok, Reels and YouTube Shorts.
 
-Find the 3 to {MAX_CLIPS} moments in this video that people would actually stop scrolling for.
+Find {count_text} moments in this video that people would actually stop scrolling for. Only include genuinely good moments: returning fewer is better than padding with weak ones.
 
 Clip-worthy moments can be ANY of these: {", ".join(CATEGORIES)}.
 Examples: a joke that lands, a big reaction, a spicy opinion, a surprising reveal, an emotional confession, a complete short story, a hype moment, a heated disagreement, something relatable, or a useful lesson.
@@ -209,7 +230,7 @@ def _normalize_category(value) -> str:
     return ""
 
 
-def validate_ai_clips(raw_clips, segments, video_duration, min_dur, max_dur, words=None) -> list[ClipInfo]:
+def validate_ai_clips(raw_clips, segments, video_duration, min_dur, max_dur, words=None, max_clips=MAX_CLIPS) -> list[ClipInfo]:
     """Keep only clips that are safe to cut; snap them to whole sentences."""
     accepted: list[dict] = []
     for raw in raw_clips or []:
@@ -243,7 +264,7 @@ def validate_ai_clips(raw_clips, segments, video_duration, min_dur, max_dur, wor
 
     accepted.sort(key=lambda a: a["score"], reverse=True)
     clips: list[ClipInfo] = []
-    for rank, a in enumerate(accepted[:MAX_CLIPS], 1):
+    for rank, a in enumerate(accepted[:max_clips], 1):
         raw = a["raw"]
         s, e = a["start"], a["end"]
         transcript = extract_clip_transcript(segments, s, e, words)
@@ -278,6 +299,7 @@ def pick_clips(
     max_duration: Optional[int] = None,
     words: Optional[list[dict]] = None,
     energy_events: Optional[list[dict]] = None,
+    max_clips: int = MAX_CLIPS,
 ) -> tuple[list[ClipInfo], str]:
     """Return (clips, engine) where engine is gemini, groq, local or legacy."""
     min_dur = min_duration or settings.TARGET_CLIP_DURATION_MIN
@@ -289,16 +311,16 @@ def pick_clips(
             segments, video_duration, silence_segments, api_key=gemini_key,
             min_duration=min_dur, max_duration=max_dur, words=words,
         )
-        return clips, "legacy"
+        return clips[:max_clips], "legacy"
 
     energy_events = energy_events or []
-    prompt = build_prompt(segments, video_duration, energy_events, min_dur, max_dur)
+    prompt = build_prompt(segments, video_duration, energy_events, min_dur, max_dur, max_clips)
     timeout = float(settings.AI_PICK_TIMEOUT)
 
     if gemini_key:
         try:
             raw = ask_gemini(prompt, gemini_key, timeout)
-            clips = validate_ai_clips(raw, segments, video_duration, min_dur, max_dur, words)
+            clips = validate_ai_clips(raw, segments, video_duration, min_dur, max_dur, words, max_clips)
             if clips:
                 logger.info(f"Smart picker: Gemini picked {len(clips)} clip(s).")
                 return clips, "gemini"
@@ -315,7 +337,7 @@ def pick_clips(
         else:
             try:
                 raw = ask_groq(prompt, groq_key, timeout)
-                clips = validate_ai_clips(raw, segments, video_duration, min_dur, max_dur, words)
+                clips = validate_ai_clips(raw, segments, video_duration, min_dur, max_dur, words, max_clips)
                 if clips:
                     logger.info(f"Smart picker: Groq picked {len(clips)} clip(s).")
                     return clips, "groq"
@@ -325,7 +347,7 @@ def pick_clips(
 
     clips = analyze_transcript_heuristic(
         segments, video_duration, silence_segments, min_dur, max_dur,
-        words=words, energy_events=energy_events, smart=True,
+        words=words, energy_events=energy_events, smart=True, max_clips=max_clips,
     )
     logger.info(f"Smart picker: local engine picked {len(clips)} clip(s).")
     return clips, "local"

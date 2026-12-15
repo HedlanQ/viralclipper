@@ -52,6 +52,7 @@ const settings = {
     apiKey: localStorage.getItem('viralclipper_gemini_key') || '',
     groqKey: localStorage.getItem('viralclipper_groq_key') || '',
     duration: localStorage.getItem('viralclipper_duration_v3') || '20-40',
+    maxClips: localStorage.getItem('viralclipper_max_clips') || 'auto',
     removeDeadAir: localStorage.getItem('viralclipper_dead_air') !== 'false',
 };
 
@@ -131,6 +132,7 @@ const btnToggleKeyVis = document.getElementById('btn-toggle-key-vis');
 const selectDuration = document.getElementById('select-duration');
 const checkDeadAir = document.getElementById('check-dead-air');
 const quickSelectDuration = document.getElementById('quick-select-duration');
+const quickSelectMaxClips = document.getElementById('quick-select-max-clips');
 const quickCheckDeadAir = document.getElementById('quick-check-dead-air');
 const btnSaveSettings = document.getElementById('btn-save-settings');
 
@@ -583,6 +585,7 @@ function initSettingsUI() {
     selectDuration.value = settings.duration;
     checkDeadAir.checked = settings.removeDeadAir;
     if (quickSelectDuration) quickSelectDuration.value = settings.duration;
+    if (quickSelectMaxClips) quickSelectMaxClips.value = settings.maxClips;
     if (quickCheckDeadAir) quickCheckDeadAir.checked = settings.removeDeadAir;
     updateBadges();
 }
@@ -645,6 +648,12 @@ function initEventListeners() {
     });
 
     // Inline Quick Studio Controls
+    if (quickSelectMaxClips) {
+        quickSelectMaxClips.addEventListener('change', () => {
+            settings.maxClips = quickSelectMaxClips.value;
+            localStorage.setItem('viralclipper_max_clips', settings.maxClips);
+        });
+    }
     if (quickSelectDuration) {
         quickSelectDuration.addEventListener('change', () => {
             settings.duration = quickSelectDuration.value;
@@ -1085,6 +1094,7 @@ async function startProcessing(jobId) {
             target_duration_min: minDur,
             target_duration_max: maxDur,
             remove_dead_air: settings.removeDeadAir,
+            max_clips: settings.maxClips === 'auto' ? null : parseInt(settings.maxClips, 10) || null,
         };
 
         const res = await fetch(`${API_BASE}/api/process/${jobId}`, {

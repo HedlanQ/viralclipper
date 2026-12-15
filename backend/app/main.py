@@ -32,7 +32,7 @@ from app.models import (
 )
 from app.services.transcription import transcribe_video
 from app.services.analyzer import extract_clip_transcript
-from app.services.smart_picker import pick_clips
+from app.services.smart_picker import pick_clips, resolve_max_clips
 from app.services.audio_energy import detect_energy_spikes
 from app.services.caption_generator import (
     generate_viral_captions,
@@ -193,6 +193,7 @@ async def process_video_pipeline(job_id: str):
     min_dur = config.get("target_duration_min") or settings.TARGET_CLIP_DURATION_MIN
     max_dur = config.get("target_duration_max") or settings.TARGET_CLIP_DURATION_MAX
     remove_dead_air = config.get("remove_dead_air", True)
+    requested_max_clips = config.get("max_clips")
 
     try:
         # Step 1: Get video info
@@ -253,6 +254,7 @@ async def process_video_pipeline(job_id: str):
             max_duration=max_dur,
             words=transcript.get("words"),
             energy_events=energy_events,
+            max_clips=resolve_max_clips(requested_max_clips, duration),
         )
         engine_label = {"gemini": "Gemini AI", "groq": "Groq AI"}.get(pick_engine, "Local engine")
         logger.info(f"Job {job_id}: clips picked by {pick_engine}")

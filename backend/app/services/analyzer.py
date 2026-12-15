@@ -411,6 +411,7 @@ def analyze_transcript_heuristic(
     words: Optional[list[dict]] = None,
     energy_events: Optional[list[dict]] = None,
     smart: bool = False,
+    max_clips: int = 6,
 ) -> list[ClipInfo]:
     """
     Narrative & Lesson-Aware Analyzer (20-40s).
@@ -600,7 +601,7 @@ def analyze_transcript_heuristic(
                     break
         if not overlap:
             selected.append(cand)
-        if len(selected) >= 6:
+        if len(selected) >= max_clips:
             break
 
     clips = []

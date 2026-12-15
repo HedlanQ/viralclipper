@@ -67,6 +67,7 @@ class ProcessRequest(BaseModel):
     target_duration_min: Optional[int] = None
     target_duration_max: Optional[int] = None
     remove_dead_air: Optional[bool] = True
+    max_clips: Optional[int] = None  # "up to" N clips; None = Auto (best 3-6)
 
 
 class YouTubeRequest(BaseModel):
