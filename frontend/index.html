@@ -40,7 +40,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="css/styles.css?v=3.2">
+    <link rel="stylesheet" href="css/styles.css?v=3.3">
 </head>
 <body class="bg-dark-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-rose-500/30 selection:text-white">
 
@@ -1307,6 +1307,35 @@
     </div>
 
     <!-- Footer -->
+    <!-- Update Ticker (bottom bar): latest headlines scroll; hover pauses; click opens the update log; × hides it until the next update -->
+    <div id="update-ticker" class="hidden fixed bottom-0 inset-x-0 z-[55] h-10 items-center gap-3 px-3 sm:px-4 bg-dark-950/90 backdrop-blur-md border-t border-white/10 text-xs">
+        <button id="btn-ticker-open-log" type="button" class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-200 font-bold text-[10px] tracking-wider uppercase hover:bg-rose-500/25 transition-colors" title="See all updates">
+            <span aria-hidden="true">✨</span> New
+        </button>
+        <button id="update-ticker-viewport" type="button" class="cursor-pointer ticker-viewport flex-1 min-w-0 overflow-hidden text-left" title="See all updates" aria-label="Latest updates. Click to see all updates.">
+            <div id="update-ticker-track" class="ticker-track inline-flex items-center whitespace-nowrap text-slate-300"></div>
+        </button>
+        <button id="btn-ticker-all" type="button" class="cursor-pointer hidden sm:inline-flex shrink-0 px-2.5 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 font-semibold transition-colors">All updates</button>
+        <button id="btn-ticker-close" type="button" class="cursor-pointer shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-colors text-base leading-none" title="Hide until the next update" aria-label="Hide updates bar">&times;</button>
+    </div>
+
+    <!-- Update Log Modal -->
+    <div id="update-log-modal" role="dialog" aria-modal="true" aria-labelledby="update-log-title" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm hidden p-4">
+        <div class="bg-dark-800 border border-white/15 rounded-3xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl relative fade-in">
+            <div class="flex items-center justify-between p-5 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-base" aria-hidden="true">✨</span>
+                    <div>
+                        <h3 id="update-log-title" class="text-base sm:text-lg font-bold text-white">What's New</h3>
+                        <p class="text-[11px] text-slate-400">Latest updates to the clipper</p>
+                    </div>
+                </div>
+                <button id="btn-close-update-log" type="button" class="cursor-pointer w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-colors text-xl leading-none" aria-label="Close">&times;</button>
+            </div>
+            <div id="update-log-list" class="p-5 overflow-y-auto space-y-5"></div>
+        </div>
+    </div>
+
     <footer class="border-t border-white/5 py-5 text-center text-xs text-slate-500">
         <div class="fluid-shell flex flex-col sm:flex-row items-center justify-between gap-2">
             <span class="font-semibold text-slate-400">ViralClipper Pro Studio</span>
@@ -1314,6 +1343,6 @@
         </div>
     </footer>
 
-    <script src="js/app.js?v=4.8"></script>
+    <script src="js/app.js?v=4.9"></script>
 </body>
 </html>

@@ -1,0 +1,50 @@
+[
+    {
+        "date": "2026-12-15",
+        "title": "Max Clips",
+        "headline": "Choose up to 3, 5, 8 or 10 clips per video",
+        "details": [
+            "New Max Clips option in the studio, under Target Clip Length.",
+            "It means \"up to\": only good moments count, so short videos may return fewer.",
+            "Auto still picks the best 3-6."
+        ]
+    },
+    {
+        "date": "2026-12-03",
+        "title": "Smarter clip picking",
+        "headline": "AI now spots funny, hype, story and hot-take moments",
+        "details": [
+            "Clips aren't limited to lessons anymore: funny bits, reactions, stories, hot takes and more.",
+            "Loud moments like laughing or crowd reactions are detected from the audio.",
+            "Each clip gets a label (Funny, Hot Take, Story, Lesson...) so you can see why it was picked."
+        ]
+    },
+    {
+        "date": "2026-12-03",
+        "title": "Save clips where you want",
+        "headline": "Pick a folder when downloading; it remembers the last one",
+        "details": [
+            "Download opens a save window at the last folder you used.",
+            "Download Selected saves all selected clips into one folder you pick.",
+            "On Brave (default settings) and Firefox, selected clips come as one .zip."
+        ]
+    },
+    {
+        "date": "2026-12-02",
+        "title": "Profile menu & My Clips",
+        "headline": "New profile menu with your credits and quick links",
+        "details": [
+            "Your credits, History, Settings and Log out now live in the profile menu (top right).",
+            "My Clips jumps straight to your latest clips."
+        ]
+    },
+    {
+        "date": "2026-12-01",
+        "title": "Faster clips",
+        "headline": "Clip cutting is up to 8x faster",
+        "details": [
+            "Clips are cut without re-encoding where possible, so they come out much faster.",
+            "Clips keep the original video quality."
+        ]
+    }
+]

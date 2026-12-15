@@ -206,6 +206,7 @@ async function init() {
     initAuthListeners();
     initScrollReveal();
     updateHistoryBadge();
+    initUpdateLog();
     await initAuthSession();
     await checkBackendHealth();
 }
@@ -1638,6 +1639,110 @@ const CATEGORY_EMOJI = {
 function categoryBadgeHtml(category) {
     if (!category || !CATEGORY_EMOJI[category]) return '';
     return `<span class="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-[11px] font-semibold">${CATEGORY_EMOJI[category]} ${escapeHtml(category)}</span>`;
+}
+
+// ─── Update log + bottom ticker ─────────────────────────────────────────────
+// Entries live in /changelog.json (newest first). The ticker shows the latest
+// headlines; hover pauses it; × hides it until a newer entry is added.
+
+const TICKER_DISMISS_KEY = 'viralclipper_ticker_dismissed';
+const TICKER_HEADLINES = 5;
+let changelogEntries = [];
+
+function formatChangelogDate(iso) {
+    const d = new Date(`${iso}T00:00:00`);
+    return isNaN(d) ? iso : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function changelogVersion() {
+    const top = changelogEntries[0];
+    return top ? `${top.date}|${top.title}` : '';
+}
+
+function renderUpdateLog() {
+    const list = document.getElementById('update-log-list');
+    if (!list) return;
+    list.innerHTML = changelogEntries.map((entry) => `
+        <article>
+            <p class="text-[10px] font-mono uppercase tracking-wider text-rose-300">${escapeHtml(formatChangelogDate(entry.date))}</p>
+            <h4 class="text-sm font-bold text-white mt-0.5">${escapeHtml(entry.title || '')}</h4>
+            <ul class="mt-1.5 space-y-1 text-xs text-slate-300 list-disc pl-4">
+                ${(entry.details || [entry.headline || '']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+            </ul>
+        </article>
+    `).join('<div class="border-t border-white/5"></div>');
+}
+
+function openUpdateLog() {
+    const modal = document.getElementById('update-log-modal');
+    if (!modal) return;
+    renderUpdateLog();
+    modal.classList.remove('hidden');
+}
+
+function closeUpdateLog() {
+    const modal = document.getElementById('update-log-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function renderTicker() {
+    const ticker = document.getElementById('update-ticker');
+    const track = document.getElementById('update-ticker-track');
+    if (!ticker || !track || changelogEntries.length === 0) return;
+
+    if (localStorage.getItem(TICKER_DISMISS_KEY) === changelogVersion()) {
+        ticker.classList.add('hidden');
+        ticker.classList.remove('flex');
+        document.body.classList.remove('has-update-ticker');
+        return;
+    }
+
+    const items = changelogEntries.slice(0, TICKER_HEADLINES).map((entry) =>
+        `<span class="ticker-item"><span class="font-semibold text-white">${escapeHtml(entry.title || '')}:</span> ${escapeHtml(entry.headline || '')}</span>`
+    ).join('');
+    // Two copies side by side so the scroll loops seamlessly (the second is hidden from screen readers)
+    track.innerHTML = `<span class="inline-flex">${items}</span><span class="inline-flex" aria-hidden="true">${items}</span>`;
+
+    ticker.classList.remove('hidden');
+    ticker.classList.add('flex');
+    document.body.classList.add('has-update-ticker');
+
+    // Slow, constant reading speed (~40px per second) whatever the text length
+    requestAnimationFrame(() => {
+        const halfWidth = track.scrollWidth / 2;
+        track.style.setProperty('--ticker-duration', `${Math.max(20, Math.round(halfWidth / 40))}s`);
+    });
+}
+
+async function initUpdateLog() {
+    try {
+        const res = await fetch(`${API_BASE}/changelog.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        changelogEntries = Array.isArray(data) ? data.filter((e) => e && e.title) : [];
+    } catch (e) {
+        console.warn('Update log unavailable:', e);
+        return;
+    }
+
+    ['btn-ticker-open-log', 'update-ticker-viewport', 'btn-ticker-all'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', openUpdateLog);
+    });
+    const btnClose = document.getElementById('btn-ticker-close');
+    if (btnClose) {
+        btnClose.addEventListener('click', () => {
+            localStorage.setItem(TICKER_DISMISS_KEY, changelogVersion());
+            renderTicker();
+        });
+    }
+    const modal = document.getElementById('update-log-modal');
+    const btnCloseLog = document.getElementById('btn-close-update-log');
+    if (btnCloseLog) btnCloseLog.addEventListener('click', closeUpdateLog);
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeUpdateLog(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdateLog(); });
+
+    renderTicker();
 }
 
 function downloadClipFile(clipUrl, filename) {

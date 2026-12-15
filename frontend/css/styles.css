@@ -409,3 +409,41 @@ body.studio-active {
         scroll-behavior: auto !important;
     }
 }
+
+
+/* ─── Update ticker (bottom bar) ─────────────────────────────────────────── */
+body.has-update-ticker {
+    padding-bottom: 2.5rem; /* keep page content clear of the fixed bar */
+}
+.ticker-viewport {
+    mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.ticker-track {
+    animation: ticker-scroll var(--ticker-duration, 40s) linear infinite;
+    will-change: transform;
+}
+.ticker-viewport:hover .ticker-track,
+.ticker-viewport:focus-visible .ticker-track {
+    animation-play-state: paused; /* hover or keyboard focus pauses it so it can be read */
+}
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 2.5rem;
+}
+.ticker-item::after {
+    content: "•";
+    color: rgba(244, 63, 94, 0.7);
+    margin-left: 2rem;
+}
+@keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        animation: none; /* stays still for people who turn off motion */
+    }
+}
