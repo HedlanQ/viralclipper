@@ -630,344 +630,237 @@
     </div>
 
     <!-- Main Studio Container (isolated in z-0 so scrolled cards/videos never overlap the navbar) -->
-    <main id="studio-main-view" class="hidden relative z-0 isolate flex-1 fluid-shell py-6 sm:py-10 w-full flex-col justify-center">
+    <main id="studio-main-view" class="hidden relative z-0 isolate flex-1 fluid-shell py-8 sm:py-12 w-full flex-col">
+        <div class="w-full max-w-[1280px] mx-auto">
 
-        <!-- Preview Mode Notice Banner (Shown in Studio when not logged in) -->
-        <div id="preview-mode-banner" class="mb-6 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2.5 text-amber-200">
-                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold uppercase">Preview Mode</span>
-                <span>You are previewing the Clipper Studio UI. Log in to upload videos and use your credits (1 credit = 1 min of video).</span>
-            </div>
-            <button id="btn-preview-banner-login" type="button" class="cursor-pointer px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shrink-0 transition-colors">
-                Login to Unlock
-            </button>
+        <!-- Preview notice (shown in the studio when logged out) -->
+        <div id="preview-mode-banner" class="st-card mb-8 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]">
+            <p class="st-t2">
+                <span class="st-t1 font-medium">Preview</span>
+                <span class="st-t3 mx-2">·</span>Log in to upload a video and spend credits. 1 credit covers 1 minute of video
+            </p>
+            <button id="btn-preview-banner-login" type="button" class="st-btn st-btn-primary st-btn-sm shrink-0">Log in</button>
         </div>
 
-        <!-- ═══ State 1: Bento Studio Upload Workspace ═══ -->
+        <!-- ═══ State 1: Upload ═══ -->
         <section id="state-upload" class="w-full fade-in">
-            
-            <!-- Hero Header -->
-            <div class="text-center mb-8 max-w-3xl mx-auto">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs font-semibold rounded-full mb-4 shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                    <span>AI Clip Studio • 1 credit = 1 min of video</span>
+
+            <!-- Page header -->
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <h2 class="text-[32px] leading-[1.15] font-medium tracking-[-0.01em] st-t1">Find the best moments in a long video</h2>
+                    <p class="mt-3 text-[15px] leading-[22px] st-t2">Drop in a stream or podcast. ViraClipa transcribes it, scores every moment from 0 to 100, and cuts the strongest ones with the pauses trimmed</p>
                 </div>
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3.5 leading-[1.12]">
-                    Turn long videos into <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-rose-400 to-indigo-400">viral-worthy short clips</span>
-                </h2>
-                <p class="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                    Drop in a stream or podcast. We transcribe it, find the moments people will actually watch, score each one 0–100, and cut them into ready-to-post shorts.
-                </p>
+                <p class="font-mono text-xs st-t3 tnum shrink-0">1 credit = 1 min of video</p>
             </div>
 
-            <!-- 12-Column Bento Studio Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <!-- Left Bento Column (7 Cols): Source Input & Drop Zone -->
-                <div class="lg:col-span-7 bento-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-2xl">
-                    <div>
-                        <!-- Card Header + Segmented Input Tabs -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                            <div>
-                                <span class="text-[11px] font-mono uppercase tracking-wider text-rose-400 font-semibold">Step 01 • Source Media</span>
-                                <h3 class="text-base sm:text-lg font-bold text-white">Select Video Input</h3>
-                            </div>
-
-                            <!-- Input Method Tabs -->
-                            <div class="flex items-center gap-1 p-1 bg-dark-950/90 rounded-xl border border-white/10" role="tablist" aria-label="Video input method">
-                                <button id="tab-upload" type="button" role="tab" aria-selected="true" class="cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 bg-rose-600 text-white shadow-md flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="17 8 12 3 7 8"></polyline>
-                                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                                    </svg>
-                                    <span>Upload File</span>
-                                </button>
-                                <button id="tab-youtube" type="button" role="tab" aria-selected="false" class="cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                                    <svg class="w-3.5 h-3.5 text-rose-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                    </svg>
-                                    <span>YouTube</span>
-                                    <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded leading-none">Soon</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Option A: File Drop Zone -->
-                        <div id="drop-zone" role="button" tabindex="0" aria-label="Upload video file" class="drop-zone w-full rounded-2xl p-8 sm:p-11 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                            <div id="drop-zone-content">
-                                <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto mb-4">
-                                    <svg class="w-8 h-8 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                    </svg>
-                                </div>
-                                <p class="text-base sm:text-lg font-bold text-white mb-1">
-                                    Drag &amp; drop your video here, or <span class="text-rose-400 underline decoration-rose-500/50 underline-offset-4">browse files</span>
-                                </p>
-                                <p class="text-xs text-slate-400 mb-5">Direct local disk streaming • Supports files up to 2GB</p>
-                                <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 text-[11px] font-mono text-slate-300">MP4</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 text-[11px] font-mono text-slate-300">MOV</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 text-[11px] font-mono text-slate-300">MKV</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 text-[11px] font-mono text-slate-300">WEBM</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 text-[11px] font-mono text-slate-300">AVI</span>
-                                </div>
-                            </div>
-
-                            <!-- File selected preview -->
-                            <div id="file-preview" class="hidden py-2">
-                                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/10">
-                                    <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                </div>
-                                <p id="file-name" class="text-base font-bold text-white mb-1 truncate max-w-md mx-auto"></p>
-                                <p id="file-size" class="text-xs font-mono text-emerald-400 font-semibold mb-4"></p>
-                                <button id="btn-change-file" type="button" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-colors duration-200">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="17 8 12 3 7 8"></polyline>
-                                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                                    </svg>
-                                    <span>Choose Different Video</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Option B: YouTube URL Input Zone (Blurred with Coming Soon Overlay) -->
-                        <div id="youtube-input-zone" class="hidden relative overflow-hidden w-full bg-dark-950/90 border border-white/10 rounded-2xl p-8 sm:p-10 transition-all">
-                            <div class="blur-[5px] opacity-35 pointer-events-none select-none" aria-hidden="true">
-                                <div class="flex items-center gap-3.5 mb-5">
-                                    <div class="w-11 h-11 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-500">
-                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <h4 class="text-sm sm:text-base font-bold text-white">Paste YouTube Video or Shorts Link</h4>
-                                        <p class="text-xs text-slate-400">ViraClipa downloads the stream in HD and extracts viral clips</p>
-                                    </div>
-                                </div>
-                                <div class="relative mb-3">
-                                    <input type="text" id="input-youtube-url" disabled placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 pr-24">
-                                    <button type="button" id="btn-paste-yt" disabled class="absolute right-2.5 top-2 px-3 py-1.5 bg-dark-700 rounded-lg text-xs font-semibold text-slate-300">Paste</button>
-                                </div>
-                            </div>
-
-                            <!-- Coming Soon Overlay -->
-                            <div class="absolute inset-0 flex flex-col items-center justify-center bg-dark-950/65 backdrop-blur-[3px] p-6 text-center z-10">
-                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold uppercase tracking-widest rounded-full mb-2.5 shadow-lg">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 6 12 12 16 14"></polyline>
-                                    </svg>
-                                    <span>Coming Soon</span>
-                                </span>
-                                <h4 class="text-base sm:text-lg font-bold text-white mb-1">Direct YouTube Stream Import</h4>
-                                <p class="text-xs text-slate-300 max-w-xs leading-relaxed">
-                                    Cloud YouTube link extraction is being upgraded. Please use <strong class="text-white">Upload File</strong> (up to 2GB) for now.
-                                </p>
-                            </div>
-                        </div>
-
-                        <input type="file" id="file-input" class="hidden" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,.mp4,.mov,.avi,.mkv,.webm">
-
-                        <!-- Upload progress bar -->
-                        <div id="upload-progress" class="hidden w-full mt-4">
-                            <div class="bg-dark-950 border border-white/10 rounded-full h-2.5 overflow-hidden">
-                                <div id="upload-progress-bar" class="bg-rose-600 h-full rounded-full transition-all duration-200 shimmer" style="width: 0%"></div>
-                            </div>
-                            <p id="upload-progress-text" class="text-xs font-mono text-slate-400 mt-2 text-center">Uploading video...</p>
+                <!-- Source video -->
+                <div class="lg:col-span-8 st-card p-6 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <h3 class="text-[15px] font-medium st-t1">Source video</h3>
+                        <div class="st-seg" role="tablist" aria-label="Video input method">
+                            <button id="tab-upload" type="button" role="tab" aria-selected="true" class="st-seg-btn is-active">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <span>Upload file</span>
+                            </button>
+                            <button id="tab-youtube" type="button" role="tab" aria-selected="false" class="st-seg-btn">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></svg>
+                                <span>YouTube</span>
+                                <span class="text-[11px] st-t3">Soon</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Primary Action Bar -->
-                    <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 font-mono">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                <strong id="preview-duration" class="text-slate-200">20-40 sec</strong>
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 font-mono">
-                                <span>Dead-Air:</span>
-                                <strong id="preview-deadair" class="text-emerald-400">Active</strong>
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-dark-950/90 border border-white/10 font-mono">
-                                <strong id="preview-engine" class="text-rose-300">Local Smart AI</strong>
-                            </span>
+                    <!-- Option A: drop zone -->
+                    <div id="drop-zone" role="button" tabindex="0" aria-label="Upload video file" class="drop-zone w-full px-6 py-12 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">
+                        <div id="drop-zone-content">
+                            <svg class="w-6 h-6 mx-auto mb-4 st-t3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <p class="text-[15px] font-medium st-t1">Drop a video here, or <span class="st-accent-ink underline decoration-rose-400/40 underline-offset-4">browse files</span></p>
+                            <p class="mt-2 text-[13px] st-t3">MP4, MOV, MKV, WEBM or AVI, up to 2 GB</p>
                         </div>
 
-                        <button id="btn-generate" type="button" class="cursor-pointer px-7 py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" disabled>
-                            <span>Generate Viral Clips</span>
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                            </svg>
+                        <!-- File selected -->
+                        <div id="file-preview" class="hidden">
+                            <svg class="w-6 h-6 mx-auto mb-4 st-positive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <p id="file-name" class="text-[15px] font-medium st-t1 truncate max-w-md mx-auto"></p>
+                            <p id="file-size" class="mt-1 font-mono text-xs st-t3 tnum"></p>
+                            <button id="btn-change-file" type="button" class="st-btn st-btn-secondary st-btn-sm mt-4">Choose a different video</button>
+                        </div>
+                    </div>
+
+                    <!-- Option B: YouTube link (coming soon) -->
+                    <div id="youtube-input-zone" class="hidden st-well w-full px-6 py-12 text-center">
+                        <input type="text" id="input-youtube-url" disabled class="hidden" aria-hidden="true">
+                        <button type="button" id="btn-paste-yt" disabled class="hidden" aria-hidden="true"></button>
+                        <p class="text-[15px] font-medium st-t1">YouTube links are coming soon</p>
+                        <p class="mt-2 text-[13px] st-t2 max-w-sm mx-auto">Link import is being rebuilt. For now, download the video and use Upload file, up to 2 GB</p>
+                    </div>
+
+                    <input type="file" id="file-input" class="hidden" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,.mp4,.mov,.avi,.mkv,.webm">
+
+                    <!-- Upload progress -->
+                    <div id="upload-progress" class="hidden w-full mt-4">
+                        <div class="h-1 rounded-full overflow-hidden" style="background: var(--st-raised)">
+                            <div id="upload-progress-bar" class="shimmer h-full rounded-full transition-[width] duration-200" style="width: 0%"></div>
+                        </div>
+                        <p id="upload-progress-text" class="mt-2 font-mono text-xs st-t3 text-center">Uploading video</p>
+                    </div>
+
+                    <!-- What comes back: an example timeline -->
+                    <div class="mt-6" aria-hidden="true">
+                        <div class="flex items-center justify-between mb-2 text-xs">
+                            <span class="st-t2">What you get back</span>
+                            <span class="font-mono st-t3 tnum">Example · 1:58:00 stream</span>
+                        </div>
+                        <div class="st-timeline">
+                            <div class="st-wave" id="st-example-wave"></div>
+                            <div class="st-pick" style="left: 14%; width: 5%"><span>92</span></div>
+                            <div class="st-pick" style="left: 47%; width: 4%"><span>87</span></div>
+                            <div class="st-pick" style="left: 78%; width: 6%"><span>81</span></div>
+                        </div>
+                        <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                            <span class="st-range">00:16:31 – 00:17:04</span>
+                            <span class="st-range">00:55:12 – 00:55:41</span>
+                            <span class="st-range">01:32:05 – 01:32:43</span>
+                        </div>
+                    </div>
+
+                    <!-- Action bar -->
+                    <div class="mt-6 pt-6 border-t st-hairline flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs st-t3 tnum">
+                            <span><strong id="preview-duration" class="font-medium st-t1">20-40 sec</strong> clips</span>
+                            <span>Pauses <strong id="preview-deadair" class="font-medium st-t1">Active</strong></span>
+                            <span>Engine <strong id="preview-engine" class="font-medium st-t1">Local Smart AI</strong></span>
+                        </div>
+                        <button id="btn-generate" type="button" class="st-btn st-btn-primary st-btn-lg" disabled>
+                            <span>Find clips</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Right Bento Column (5 Cols): Studio Controls & Pipeline Architecture -->
-                <div class="lg:col-span-5 flex flex-col gap-6">
-                    
-                    <!-- Bento Card 1: Quick Studio Parameters -->
-                    <div class="bento-card rounded-3xl p-5 sm:p-6 shadow-xl">
+                <!-- Right column -->
+                <div class="lg:col-span-4 flex flex-col gap-6">
+
+                    <!-- Clip settings -->
+                    <div class="st-card p-6">
                         <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-semibold">Step 02 • Parameters</span>
-                                <h3 class="text-base font-bold text-white">Studio Clip Controls</h3>
-                            </div>
-                            <button type="button" onclick="document.getElementById('btn-open-settings').click()" class="cursor-pointer text-xs font-semibold text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 transition-colors">
-                                <span>API Keys</span>
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="9 18 15 12 9 6"></polyline>
-                                </svg>
+                            <h3 class="text-[15px] font-medium st-t1">Clip settings</h3>
+                            <button type="button" onclick="document.getElementById('btn-open-settings').click()" class="text-[13px] st-t2 hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer">
+                                <span>API keys</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </button>
                         </div>
 
-                        <div class="space-y-3.5 text-xs">
-                            <!-- Inline Duration Selector -->
-                            <div class="p-3.5 rounded-2xl bg-dark-950/80 border border-white/10">
-                                <label for="quick-select-duration" class="font-semibold text-slate-200 flex items-center justify-between mb-2">
-                                    <span class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <circle cx="12" cy="12" r="10"></circle>
-                                            <polyline points="12 6 12 12 16 14"></polyline>
-                                        </svg>
-                                        <span>Target Clip Length</span>
-                                    </span>
-                                    <span class="text-[10px] font-mono text-slate-400">SHORTS / REELS / TIKTOK</span>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="quick-select-duration" class="flex items-center justify-between mb-2 text-[13px]">
+                                    <span class="st-t1">Clip length</span>
+                                    <span class="text-xs st-t3">Shorts, Reels, TikTok</span>
                                 </label>
-                                <select id="quick-select-duration" class="cursor-pointer w-full bg-dark-900 border border-white/10 hover:border-rose-500/40 rounded-xl px-3 py-2 text-xs text-white font-medium focus:outline-none focus:border-rose-500 transition-colors">
-                                    <option value="20-40" selected>20 – 40 seconds (Full Hook &amp; Payoff • Recommended)</option>
-                                    <option value="15-30">15 – 30 seconds (Fast Punchy Highlight)</option>
-                                    <option value="30-60">30 – 60 seconds (Deep Story Segment)</option>
+                                <select id="quick-select-duration" class="st-select">
+                                    <option value="20-40" selected>20–40 s · hook and payoff (recommended)</option>
+                                    <option value="15-30">15–30 s · quick highlight</option>
+                                    <option value="30-60">30–60 s · longer story</option>
                                 </select>
                             </div>
 
-                            <!-- Inline Max Clips Selector ("up to": only good clips, capped by video length) -->
-                            <div class="p-3.5 rounded-2xl bg-dark-950/80 border border-white/10">
-                                <label for="quick-select-max-clips" class="font-semibold text-slate-200 flex items-center justify-between mb-2">
-                                    <span class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="2" y="4" width="8" height="16" rx="1.5"></rect>
-                                            <rect x="14" y="4" width="8" height="16" rx="1.5"></rect>
-                                        </svg>
-                                        <span>Max Clips</span>
-                                    </span>
-                                    <span class="text-[10px] font-mono text-slate-400">UP TO</span>
+                            <div>
+                                <label for="quick-select-max-clips" class="flex items-center justify-between mb-2 text-[13px]">
+                                    <span class="st-t1">Max clips</span>
+                                    <span class="text-xs st-t3">Up to</span>
                                 </label>
-                                <select id="quick-select-max-clips" class="cursor-pointer w-full bg-dark-900 border border-white/10 hover:border-rose-500/40 rounded-xl px-3 py-2 text-xs text-white font-medium focus:outline-none focus:border-rose-500 transition-colors">
-                                    <option value="auto" selected>Auto (best 3 – 6 • Recommended)</option>
+                                <select id="quick-select-max-clips" class="st-select">
+                                    <option value="auto" selected>Auto · best 3–6 (recommended)</option>
                                     <option value="3">Up to 3 clips</option>
                                     <option value="5">Up to 5 clips</option>
                                     <option value="8">Up to 8 clips</option>
                                     <option value="10">Up to 10 clips</option>
                                 </select>
-                                <p class="text-[10px] text-slate-500 mt-1.5">Only good moments count, so short videos may return fewer.</p>
+                                <p class="mt-2 text-xs st-t3">Only strong moments count, so a short video may return fewer</p>
                             </div>
 
-                            <!-- Inline Dead-Air Toggle -->
-                            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-dark-950/80 border border-white/10">
-                                <div class="flex items-start gap-2.5 pr-2">
-                                    <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="6" cy="6" r="3"></circle>
-                                        <circle cx="6" cy="18" r="3"></circle>
-                                        <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
-                                        <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
-                                        <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-                                    </svg>
-                                    <div>
-                                        <p class="font-semibold text-slate-200">Cut Out Awkward Pauses</p>
-                                        <p class="text-[11px] text-slate-400">Trims silences longer than 0.8s inside clips</p>
-                                    </div>
-                                </div>
-                                <label class="relative inline-flex items-center cursor-pointer shrink-0" aria-label="Toggle dead air removal">
+                            <label class="flex items-center justify-between gap-4 pt-4 border-t st-hairline cursor-pointer" aria-label="Toggle dead air removal">
+                                <span>
+                                    <span class="block text-[13px] st-t1">Trim pauses</span>
+                                    <span class="block mt-1 text-xs st-t3">Cuts silences longer than 0.8 s inside each clip</span>
+                                </span>
+                                <span class="relative shrink-0">
                                     <input type="checkbox" id="quick-check-dead-air" class="sr-only peer" checked>
-                                    <div class="w-10 h-5 bg-dark-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div>
-                                </label>
-                            </div>
+                                    <span class="st-toggle-track block"></span>
+                                </span>
+                            </label>
                         </div>
                     </div>
 
-                    <!-- Bento Card 2: 3-Stage AI Pipeline Architecture -->
-                    <div class="bento-card rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-between shadow-xl">
-                        <div>
-                            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">How It Works</span>
-                            <h3 class="text-base font-bold text-white mb-3.5">From Long Video to Shorts in 3 Steps</h3>
-
-                            <div class="space-y-2.5 text-xs">
-                                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
-                                    <span class="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">01</span>
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">Transcribe Every Word</p>
-                                        <p class="text-[11px] text-slate-400 truncate">Fast, accurate captions with word-level timing</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
-                                    <span class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">02</span>
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">Find the Viral Moments</p>
-                                        <p class="text-[11px] text-slate-400 truncate">Scores hooks, emotional peaks &amp; complete stories</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-950/60 border border-white/5">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">03</span>
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-slate-200 truncate">Cut Ready-to-Post Clips</p>
-                                        <p class="text-[11px] text-slate-400 truncate">Seconds per clip • In-sync audio • TikTok, Reels &amp; Shorts</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- How it works -->
+                    <div class="st-card p-6">
+                        <h3 class="text-[15px] font-medium st-t1 mb-4">How it works</h3>
+                        <ol class="space-y-4">
+                            <li class="flex gap-4">
+                                <span class="font-mono text-xs st-t3 tnum pt-0.5">01</span>
+                                <span>
+                                    <span class="block text-[13px] st-t1">Transcribe every word</span>
+                                    <span class="block mt-1 text-xs st-t3">Word-level timing, so cuts land between words</span>
+                                </span>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="font-mono text-xs st-t3 tnum pt-0.5">02</span>
+                                <span>
+                                    <span class="block text-[13px] st-t1">Score every moment</span>
+                                    <span class="block mt-1 text-xs st-t3">Hooks, reactions and stories that finish, rated 0–100</span>
+                                </span>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="font-mono text-xs st-t3 tnum pt-0.5">03</span>
+                                <span>
+                                    <span class="block text-[13px] st-t1">Cut the best ones</span>
+                                    <span class="block mt-1 text-xs st-t3">In-sync audio, pauses trimmed, ready to edit</span>
+                                </span>
+                            </li>
+                        </ol>
                     </div>
-
                 </div>
             </div>
         </section>
 
         <!-- ═══ State 2: Processing ═══ -->
         <section id="state-processing" class="hidden flex flex-col items-center justify-center min-h-[55vh] fade-in">
-            <div class="bento-card rounded-3xl p-8 sm:p-12 max-w-xl w-full flex flex-col items-center text-center shadow-2xl">
-                <!-- Progress circle -->
-                <div class="relative w-44 h-44 mb-7">
+            <div class="st-card p-8 sm:p-12 max-w-xl w-full flex flex-col items-center text-center">
+                <div class="relative w-40 h-40 mb-8">
                     <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                        <circle cx="60" cy="60" r="54" fill="none" stroke="#16162a" stroke-width="8"/>
-                        <circle id="progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#E11D48" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292" class="transition-all duration-500"/>
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#232325" stroke-width="4"/>
+                        <circle id="progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#E11D48" stroke-width="4" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292" style="transition: stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span id="progress-percent" class="text-3xl font-extrabold font-mono text-white">0%</span>
-                        <span class="text-[10px] text-rose-400 font-mono font-bold uppercase tracking-widest mt-1">Processing</span>
+                        <span id="progress-percent" class="text-[32px] leading-none font-medium font-mono tnum st-t1">0%</span>
+                        <span class="mt-2 text-xs st-t3">Processing</span>
                     </div>
                 </div>
 
-                <!-- Step info -->
-                <div class="mb-7 max-w-md">
-                    <p id="processing-step" class="text-lg sm:text-xl font-bold text-white mb-2 flex items-center justify-center gap-2.5">
-                        <span id="step-icon" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400">
-                            <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-                            </svg>
+                <div class="mb-8 max-w-md">
+                    <p id="processing-step" class="text-[17px] font-medium st-t1 flex items-center justify-center gap-2">
+                        <span id="step-icon" class="inline-flex items-center justify-center st-t2">
+                            <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
                         </span>
-                        <span id="step-text">Starting pipeline...</span>
+                        <span id="step-text">Starting</span>
                     </p>
-                    <p id="processing-message" class="text-xs sm:text-sm text-slate-400 transition-opacity duration-300">
-                        Analyzing your content for viral gold...
-                    </p>
+                    <p id="processing-message" class="mt-2 text-[13px] st-t2 transition-opacity duration-300">Reading your video</p>
                 </div>
 
-                <!-- Pipeline stage breadcrumbs -->
-                <div class="flex flex-wrap items-center justify-center gap-2 text-xs bg-dark-950/90 p-2.5 rounded-2xl border border-white/10 w-full">
-                    <div id="step-1" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-transparent text-slate-500 font-semibold transition-colors">
-                        <div class="step-dot w-2 h-2 rounded-full bg-slate-600"></div>
-                        <span>1. Transcribe</span>
+                <div class="st-well grid grid-cols-3 gap-1 p-1 w-full text-[13px]">
+                    <div id="step-1" class="flex items-center justify-center gap-2 h-9 rounded-lg border border-transparent st-t3 transition-colors">
+                        <div class="step-dot w-1.5 h-1.5 rounded-full" style="background: #3a3a3d"></div>
+                        <span>Transcribe</span>
                     </div>
-                    <div id="step-2" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-transparent text-slate-500 font-semibold transition-colors">
-                        <div class="step-dot w-2 h-2 rounded-full bg-slate-600"></div>
-                        <span>2. Viral AI Rank</span>
+                    <div id="step-2" class="flex items-center justify-center gap-2 h-9 rounded-lg border border-transparent st-t3 transition-colors">
+                        <div class="step-dot w-1.5 h-1.5 rounded-full" style="background: #3a3a3d"></div>
+                        <span>Score moments</span>
                     </div>
-                    <div id="step-3" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-transparent text-slate-500 font-semibold transition-colors">
-                        <div class="step-dot w-2 h-2 rounded-full bg-slate-600"></div>
-                        <span>3. Cut Clips</span>
+                    <div id="step-3" class="flex items-center justify-center gap-2 h-9 rounded-lg border border-transparent st-t3 transition-colors">
+                        <div class="step-dot w-1.5 h-1.5 rounded-full" style="background: #3a3a3d"></div>
+                        <span>Cut clips</span>
                     </div>
                 </div>
             </div>
@@ -975,66 +868,37 @@
 
         <!-- ═══ State 3: Results ═══ -->
         <section id="state-results" class="hidden fade-in w-full">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-white/10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                 <div>
-                    <div class="flex items-center gap-3">
-                        <span class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-500/10">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-                            </svg>
-                        </span>
-                        <div>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                                Ranked Viral Clips Ready
-                            </h2>
-                            <p id="results-summary" class="text-xs sm:text-sm text-slate-400 mt-0.5 font-mono"></p>
-                        </div>
-                    </div>
+                    <h2 class="text-[32px] leading-[1.15] font-medium tracking-[-0.01em] st-t1">Ranked clips</h2>
+                    <p id="results-summary" class="mt-2 font-mono text-xs st-t3 tnum"></p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                    <!-- Copy Full Transcript Button -->
-                    <button id="btn-copy-transcript" type="button" class="cursor-pointer px-4 py-2.5 bg-dark-800 hover:bg-dark-700 text-slate-200 font-semibold text-xs rounded-xl transition-colors duration-200 border border-white/10 hover:border-rose-500/50 flex items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                        <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="16" y1="13" x2="8" y2="13"></line>
-                            <line x1="16" y1="17" x2="8" y2="17"></line>
-                        </svg>
-                        <span id="btn-copy-transcript-text">Copy Full Transcript</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-copy-transcript" type="button" class="st-btn st-btn-secondary">
+                        <svg class="w-4 h-4 st-t3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span id="btn-copy-transcript-text">Copy full transcript</span>
                     </button>
-                    <!-- Process Another Video -->
-                    <button id="btn-new-video" type="button" class="cursor-pointer px-4 py-2.5 bg-dark-800 hover:bg-dark-700 text-slate-200 font-semibold text-xs rounded-xl transition-colors duration-200 border border-white/10 hover:border-white/25 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                        <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                        <span>New Video</span>
+                    <button id="btn-new-video" type="button" class="st-btn st-btn-secondary">
+                        <svg class="w-4 h-4 st-t3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>New video</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Batch Selection & Action Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bento-card rounded-2xl p-3.5 sm:px-5 mb-6 shadow-lg">
-                <div class="flex items-center gap-3">
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none text-xs text-slate-200 font-semibold hover:text-white">
-                        <input type="checkbox" id="check-select-all" class="w-4 h-4 rounded text-rose-600 bg-dark-950 border-dark-500 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-rose-600">
-                        <span>Select All Clips</span>
+            <!-- Selection bar -->
+            <div class="st-card flex flex-wrap items-center justify-between gap-4 px-4 py-3 mb-6">
+                <div class="flex items-center gap-4 text-[13px]">
+                    <label class="flex items-center gap-2 cursor-pointer select-none st-t1">
+                        <input type="checkbox" id="check-select-all" class="w-4 h-4 rounded cursor-pointer accent-rose-600">
+                        <span>Select all</span>
                     </label>
-                    <span class="text-xs text-slate-600">•</span>
-                    <span id="selected-clips-count" class="text-xs font-mono font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/25 px-2.5 py-0.5 rounded-lg">0 selected</span>
+                    <span id="selected-clips-count" class="font-mono text-xs st-t3 tnum">0 selected</span>
                 </div>
-
-                <div class="flex items-center gap-2">
-                    <button id="btn-download-selected" type="button" disabled class="cursor-pointer px-4 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-xs transition-colors duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        <span>Download Selected (0)</span>
-                    </button>
-                </div>
+                <button id="btn-download-selected" type="button" disabled class="st-btn st-btn-primary st-btn-sm">
+                    <span>Download selected (0)</span>
+                </button>
             </div>
 
-            <!-- Clips Grid -->
             <div id="clips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                 <!-- Injected via app.js -->
             </div>
@@ -1042,27 +906,18 @@
 
         <!-- ═══ State 4: Error ═══ -->
         <section id="state-error" class="hidden flex flex-col items-center justify-center min-h-[50vh] fade-in">
-            <div class="text-center max-w-md bento-card p-8 rounded-3xl shadow-2xl">
-                <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto mb-4 text-rose-400">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                </div>
-                <h2 class="text-xl font-bold text-white mb-2">Processing Error</h2>
-                <p id="error-message" class="text-xs sm:text-sm font-mono text-rose-300/90 mb-6 bg-dark-950/90 p-4 rounded-xl border border-rose-500/20 break-words"></p>
-                <div class="flex gap-3 justify-center">
-                    <button id="btn-retry" type="button" class="cursor-pointer px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl transition-colors duration-200 shadow-lg shadow-rose-600/25">
-                        Retry Processing
-                    </button>
-                    <button id="btn-error-reset" type="button" class="cursor-pointer px-5 py-2.5 bg-dark-700 hover:bg-dark-600 text-slate-200 text-xs font-semibold rounded-xl transition-colors duration-200 border border-white/10">
-                        Upload New Video
-                    </button>
+            <div class="st-card text-center max-w-md w-full p-8">
+                <svg class="w-6 h-6 mx-auto mb-4 st-accent-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <h2 class="text-[17px] font-medium st-t1">Processing stopped</h2>
+                <p id="error-message" class="st-well mt-4 mb-6 p-4 font-mono text-xs st-t2 text-left break-words"></p>
+                <div class="flex gap-2 justify-center">
+                    <button id="btn-retry" type="button" class="st-btn st-btn-primary">Try again</button>
+                    <button id="btn-error-reset" type="button" class="st-btn st-btn-secondary">Upload another video</button>
                 </div>
             </div>
         </section>
 
+        </div>
     </main>
 
     <!-- Settings Modal -->

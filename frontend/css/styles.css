@@ -456,3 +456,140 @@ body.has-update-ticker {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
+
+/* ─── Studio (unslop pass) ──────────────────────────────────────────────────
+   Editing-bay look: graphite neutrals, rose as the one accent (the record /
+   playhead red), timecodes in mono. Scoped to the studio; the navbar is untouched.
+   Design method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+:root {
+    --st-bg: #141415;
+    --st-deep: #0f0f10;
+    --st-card: #19191b;
+    --st-raised: #232325;
+    --st-line: rgba(237, 237, 237, 0.08);
+    --st-line-strong: rgba(237, 237, 237, 0.14);
+    --st-text: #ededed;
+    --st-text-2: #a1a1a6;
+    --st-text-3: #85858b;
+    --st-accent: #e11d48;
+    --st-accent-hover: #f43f5e;
+    --st-accent-ink: #fb7185;
+    --st-positive: #4cc38a;
+    --st-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.studio-active {
+    background: var(--st-bg);
+    background-image: none;
+}
+
+#studio-main-view { color: var(--st-text); }
+#studio-main-view .tnum { font-variant-numeric: tabular-nums; }
+
+.st-card {
+    background: var(--st-card);
+    border: 1px solid var(--st-line);
+    border-radius: 16px;
+}
+.st-well {
+    background: var(--st-deep);
+    border: 1px solid var(--st-line);
+    border-radius: 10px;
+}
+.st-t1 { color: var(--st-text); }
+.st-t2 { color: var(--st-text-2); }
+.st-t3 { color: var(--st-text-3); }
+.st-accent-ink { color: var(--st-accent-ink); }
+.st-positive { color: var(--st-positive); }
+.st-hairline { border-color: var(--st-line); }
+
+/* Buttons */
+.st-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 36px; padding: 0 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background-color 150ms var(--st-ease), border-color 150ms var(--st-ease), color 150ms var(--st-ease), transform 120ms var(--st-ease);
+}
+.st-btn:active:not(:disabled) { transform: scale(0.98); }
+.st-btn:focus-visible { outline: 2px solid var(--st-accent-ink); outline-offset: 2px; }
+.st-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.st-btn-primary { background: var(--st-accent); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16); }
+.st-btn-primary:hover:not(:disabled) { background: var(--st-accent-hover); }
+.st-btn-secondary { background: var(--st-raised); color: var(--st-text); border: 1px solid var(--st-line); }
+.st-btn-secondary:hover:not(:disabled) { border-color: var(--st-line-strong); background: #2a2a2d; }
+.st-btn-lg { height: 44px; padding: 0 20px; font-size: 14px; }
+.st-btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; gap: 6px; }
+
+/* Segmented tabs (upload / YouTube) */
+.st-seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--st-deep); border: 1px solid var(--st-line); border-radius: 10px; }
+.st-seg-btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
+    border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--st-text-2); cursor: pointer;
+    transition: background-color 150ms var(--st-ease), color 150ms var(--st-ease);
+}
+.st-seg-btn:hover { color: var(--st-text); }
+.st-seg-btn.is-active { background: var(--st-raised); color: var(--st-text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.st-seg-btn:focus-visible { outline: 2px solid var(--st-accent-ink); outline-offset: 1px; }
+
+/* Form controls */
+.st-select {
+    width: 100%; height: 36px; padding: 0 12px; border-radius: 8px;
+    background: var(--st-raised); border: 1px solid var(--st-line); color: var(--st-text);
+    font-size: 13px; cursor: pointer; transition: border-color 150ms var(--st-ease);
+}
+.st-select:hover { border-color: var(--st-line-strong); }
+.st-select:focus { outline: none; border-color: var(--st-accent); }
+.st-toggle-track { width: 36px; height: 20px; border-radius: 10px; background: var(--st-raised); border: 1px solid var(--st-line-strong); position: relative; transition: background-color 150ms var(--st-ease); }
+.st-toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 7px; background: var(--st-text-2); transition: transform 150ms var(--st-ease), background-color 150ms var(--st-ease); }
+.peer:checked ~ .st-toggle-track { background: var(--st-accent); border-color: transparent; }
+.peer:checked ~ .st-toggle-track::after { transform: translateX(16px); background: #fff; }
+.peer:focus-visible ~ .st-toggle-track { outline: 2px solid var(--st-accent-ink); outline-offset: 2px; }
+
+/* Drop zone (overrides the older rules above) */
+#studio-main-view .drop-zone {
+    background: var(--st-deep);
+    border: 1px dashed var(--st-line-strong);
+    border-radius: 12px;
+    transition: border-color 150ms var(--st-ease), background-color 150ms var(--st-ease);
+}
+#studio-main-view .drop-zone:hover { border-color: rgba(237,237,237,0.28); background: #121213; }
+#studio-main-view .drop-zone.drag-over { border-color: var(--st-accent) !important; border-style: solid !important; background: rgba(225,29,72,0.06) !important; }
+
+/* Signature: in/out brackets around a picked range */
+.st-range { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--st-text-2); white-space: nowrap; }
+.st-range::before { content: '[ '; color: var(--st-accent-ink); }
+.st-range::after { content: ' ]'; color: var(--st-accent-ink); }
+
+/* Example timeline in the upload card */
+.st-timeline { position: relative; height: 56px; border-radius: 8px; background: var(--st-deep); border: 1px solid var(--st-line); overflow: hidden; }
+.st-wave { position: absolute; inset: 8px 0; display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+.st-wave i { flex: 1; background: rgba(237,237,237,0.14); border-radius: 1px; }
+.st-pick { position: absolute; top: 0; bottom: 0; background: rgba(225,29,72,0.12); border-left: 2px solid var(--st-accent); border-right: 2px solid var(--st-accent); }
+.st-pick span { position: absolute; top: 4px; left: 4px; font: 500 11px/1 'JetBrains Mono', monospace; color: var(--st-text); font-variant-numeric: tabular-nums; }
+.st-pick .st-wave-hi { position: absolute; inset: 8px 0; }
+
+/* Upload progress */
+#studio-main-view .shimmer { background-color: var(--st-accent); }
+
+/* Processing steps (class names are set by app.js) */
+#studio-main-view .step-active { color: var(--st-text) !important; border-color: var(--st-line-strong) !important; background-color: var(--st-raised) !important; }
+#studio-main-view .step-active .step-dot { background-color: var(--st-accent) !important; }
+#studio-main-view .step-done { color: var(--st-text-2) !important; border-color: transparent !important; background-color: transparent !important; }
+#studio-main-view .step-done .step-dot { background-color: var(--st-positive) !important; }
+
+/* Clip cards */
+#studio-main-view .clip-card { background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; transition: border-color 150ms var(--st-ease); }
+#studio-main-view .clip-card:hover { border-color: var(--st-line-strong); }
+#studio-main-view .clip-card.is-selected { border-color: var(--st-accent); box-shadow: none; }
+#studio-main-view .clip-card video { background: #0b0b0c; }
+#studio-main-view .rank-badge { font-weight: 500; font-size: 12px; height: 24px; min-width: 32px; border-radius: 6px; top: 12px; left: 12px; }
+#studio-main-view .rank-1 { background: var(--st-accent); color: #fff; }
+#studio-main-view .rank-2, #studio-main-view .rank-3, #studio-main-view .rank-default { background: rgba(15,15,16,0.88); color: var(--st-text); border: 1px solid var(--st-line-strong); }
+#studio-main-view .virality-bar { height: 4px; background: var(--st-raised); }
+#studio-main-view .virality-high, #studio-main-view .virality-mid, #studio-main-view .virality-low { background-color: var(--st-accent); }
+#studio-main-view .btn-download { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 500; background: var(--st-accent); transition: background-color 150ms var(--st-ease); }
+#studio-main-view .btn-download:hover { background: var(--st-accent-hover); }
+.st-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--st-raised); color: var(--st-text-2); font-size: 11px; font-weight: 500; }
+
+/* One quiet entrance */
+#studio-main-view .fade-in { animation: fadeIn 360ms var(--st-ease); }

@@ -58,13 +58,13 @@ const settings = {
 
 // Loading messages
 const loadingMessages = [
-    "Analyzing your content for viral gold...",
-    "Transcribing spoken words with Whisper AI...",
-    "Detecting dead air pauses & silent moments...",
-    "Finding the moments that stop users scrolling...",
-    "Identifying emotional hooks & surprising takes...",
-    "Excising dead air and splicing clips...",
-    "Ranking outputs by viral potential...",
+    "Reading your video",
+    "Transcribing every word",
+    "Finding pauses and silent stretches",
+    "Looking for hooks, reactions and stories that finish",
+    "Scoring each moment from 0 to 100",
+    "Trimming pauses and cutting clips",
+    "Ranking the clips",
 ];
 let messageIndex = 0;
 let messageInterval = null;
@@ -628,24 +628,24 @@ function updateBadges() {
     if (hasGroq && hasKey) {
         aiEngineText.textContent = 'Groq V3 + Gemini';
         previewEngine.textContent = 'Groq V3 + Gemini';
-        previewEngine.className = 'text-emerald-400 font-semibold';
+        previewEngine.className = 'font-medium st-t1';
     } else if (hasGroq) {
         aiEngineText.textContent = 'Groq Whisper-V3 Cloud';
         previewEngine.textContent = 'Groq V3 Cloud';
-        previewEngine.className = 'text-emerald-400 font-semibold';
+        previewEngine.className = 'font-medium st-t1';
     } else if (hasKey) {
         aiEngineText.textContent = 'Gemini 2.0 AI';
         previewEngine.textContent = 'Gemini AI';
-        previewEngine.className = 'text-emerald-400 font-semibold';
+        previewEngine.className = 'font-medium st-t1';
     } else {
         aiEngineText.textContent = 'Local AI Engine';
         previewEngine.textContent = 'Local Smart AI';
-        previewEngine.className = 'text-rose-300 font-semibold';
+        previewEngine.className = 'font-medium st-t1';
     }
 
     previewDuration.textContent = `${settings.duration} sec`;
     previewDeadair.textContent = settings.removeDeadAir ? 'Active' : 'Off';
-    previewDeadair.className = settings.removeDeadAir ? 'text-emerald-400 font-semibold' : 'text-slate-400';
+    previewDeadair.className = settings.removeDeadAir ? 'font-medium st-t1' : 'st-t3';
 }
 
 function initEventListeners() {
@@ -876,8 +876,8 @@ function switchInputTab(tab) {
     activeInputTab = tab;
 
     if (tab === 'upload') {
-        tabUpload.className = 'cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 bg-rose-600 text-white shadow-md flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
-        tabYoutube.className = 'cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+        tabUpload.className = 'st-seg-btn is-active';
+        tabYoutube.className = 'st-seg-btn';
         tabUpload.setAttribute('aria-selected', 'true');
         tabYoutube.setAttribute('aria-selected', 'false');
 
@@ -885,8 +885,8 @@ function switchInputTab(tab) {
         youtubeInputZone.classList.add('hidden');
         btnGenerate.disabled = !selectedFile;
     } else {
-        tabYoutube.className = 'cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 bg-rose-600 text-white shadow-md flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
-        tabUpload.className = 'cursor-pointer py-2 px-3.5 rounded-lg text-xs font-semibold transition-colors duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+        tabYoutube.className = 'st-seg-btn is-active';
+        tabUpload.className = 'st-seg-btn';
         tabYoutube.setAttribute('aria-selected', 'true');
         tabUpload.setAttribute('aria-selected', 'false');
 
@@ -910,12 +910,12 @@ async function checkBackendHealth() {
             if (data.has_groq_key && !settings.groqKey) {
                 aiEngineText.textContent = 'Groq Whisper-V3 Cloud';
                 previewEngine.textContent = 'Groq V3 Cloud';
-                previewEngine.className = 'text-emerald-400 font-semibold';
+                previewEngine.className = 'font-medium st-t1';
             }
             if (data.has_gemini_key && !settings.apiKey) {
                 aiEngineText.textContent = data.has_groq_key ? 'Groq V3 + Gemini' : 'Gemini 2.0 (Server)';
                 previewEngine.textContent = data.has_groq_key ? 'Groq V3 + Gemini' : 'Gemini AI';
-                previewEngine.className = 'text-emerald-400 font-semibold';
+                previewEngine.className = 'font-medium st-t1';
             }
         }
     } catch {
@@ -1026,7 +1026,7 @@ async function handleGenerate() {
         if (activeInputTab === 'upload') {
             if (!selectedFile) return;
             currentVideoLabel = selectedFile.name;
-            btnGenerate.innerHTML = `${ICONS.spinner}<span>Uploading Video...</span>`;
+            btnGenerate.innerHTML = `${ICONS.spinner}<span>Uploading</span>`;
             uploadProgress.classList.remove('hidden');
             jobId = await uploadFile(selectedFile);
         } else {
@@ -1039,7 +1039,7 @@ async function handleGenerate() {
             }
 
             currentVideoLabel = ytUrl;
-            btnGenerate.innerHTML = `${ICONS.spinner}<span>Downloading from YouTube...</span>`;
+            btnGenerate.innerHTML = `${ICONS.spinner}<span>Downloading</span>`;
             uploadProgress.classList.remove('hidden');
             uploadProgressBar.style.width = '100%';
             uploadProgressText.textContent = 'Downloading video stream from YouTube in HD...';
@@ -1052,7 +1052,7 @@ async function handleGenerate() {
     } catch (err) {
         showToast(`${err.message}`, 'error');
         btnGenerate.disabled = false;
-        btnGenerate.innerHTML = `<span>Generate Viral Clips</span>${ICONS.bolt}`;
+        btnGenerate.innerHTML = `<span>Find clips</span>`;
         uploadProgress.classList.add('hidden');
     }
 }
@@ -1476,7 +1476,7 @@ function renderResults(data) {
     if (checkSelectAll) checkSelectAll.checked = false;
     updateSelectedCountUI();
 
-    resultsSummary.textContent = `${data.total_clips} viral clips generated from ${formatDuration(data.video_duration)} video • Processed in ${data.processing_time}s`;
+    resultsSummary.textContent = `${data.total_clips} clips from a ${formatDuration(data.video_duration)} video · processed in ${data.processing_time}s`;
     clipsGrid.innerHTML = '';
 
     data.clips.forEach((clip) => {
@@ -1559,12 +1559,7 @@ function updateSelectedCountUI() {
     }
     if (btnDownloadSelected) {
         btnDownloadSelected.disabled = count === 0;
-        btnDownloadSelected.innerHTML = `
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            <span>Download Selected (${count})</span>
-        `;
+        btnDownloadSelected.innerHTML = `<span>Download selected (${count})</span>`;
     }
 }
 
@@ -1669,7 +1664,7 @@ const CATEGORY_EMOJI = {
 };
 function categoryBadgeHtml(category) {
     if (!category || !CATEGORY_EMOJI[category]) return '';
-    return `<span class="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-[11px] font-semibold">${CATEGORY_EMOJI[category]} ${escapeHtml(category)}</span>`;
+    return `<span class="st-tag">${escapeHtml(category)}</span>`;
 }
 
 // ─── Update log + bottom ticker ─────────────────────────────────────────────
@@ -2017,95 +2012,71 @@ function createClipCard(clip, jobId) {
     const captionCount = Array.isArray(clip.viral_captions) && clip.viral_captions.length ? clip.viral_captions.length : '5–10';
     const posterSvg = encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">` +
-        `<rect width="640" height="360" fill="#09090f"/>` +
-        `<circle cx="320" cy="165" r="38" fill="rgba(225,29,72,0.18)" stroke="rgba(225,29,72,0.55)" stroke-width="2"/>` +
-        `<polygon points="310,148 310,182 338,165" fill="#f43f5e"/>` +
-        `<text x="320" y="232" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="14" font-weight="600">Click Play to Stream Clip #${clip.rank} (${clip.duration.toFixed(1)}s)</text>` +
+        `<rect width="640" height="360" fill="#0b0b0c"/>` +
+        `<circle cx="320" cy="165" r="30" fill="rgba(237,237,237,0.06)" stroke="rgba(237,237,237,0.18)" stroke-width="1.5"/>` +
+        `<polygon points="313,152 313,178 335,165" fill="#ededed"/>` +
+        `<text x="320" y="232" text-anchor="middle" fill="#85858b" font-family="monospace" font-size="13">Clip ${clip.rank} · ${clip.duration.toFixed(1)}s</text>` +
         `</svg>`
     );
 
     card.innerHTML = `
         <div class="relative bg-black">
-            <!-- Checkbox selection badge -->
-            <label class="absolute top-3 right-3 z-10 bg-dark-950/85 backdrop-blur-md border border-white/15 rounded-lg p-1.5 flex items-center justify-center cursor-pointer hover:border-rose-500 transition-colors shadow-lg" title="Select clip for batch download">
-                <input type="checkbox" data-filename="${escapeHtml(filename)}" class="clip-select-check w-4 h-4 rounded text-rose-600 bg-dark-900 border-dark-500 cursor-pointer accent-rose-600">
+            <label class="absolute top-3 right-3 z-10 w-7 h-7 rounded-md flex items-center justify-center cursor-pointer" style="background: rgba(15,15,16,0.88); border: 1px solid var(--st-line-strong)" title="Select clip for batch download">
+                <input type="checkbox" data-filename="${escapeHtml(filename)}" class="clip-select-check w-4 h-4 rounded cursor-pointer accent-rose-600">
             </label>
             <div class="rank-badge ${rankClass}">#${clip.rank}</div>
             <video controls preload="none" playsinline poster="data:image/svg+xml;utf8,${posterSvg}" src="${clipUrl}" class="w-full">
                 Your browser does not support video playback.
             </video>
         </div>
-        <div class="p-4 sm:p-5 flex-1 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono rounded-md text-[11px] truncate">
-                    ${ICONS.fileVideo}
-                    <span class="truncate">${escapeHtml(filename)}</span>
-                </span>
-                <span class="text-[11px] font-mono text-slate-400 whitespace-nowrap bg-dark-900 px-2 py-0.5 rounded-md border border-white/5">
-                    ${formatDuration(clip.start_time)} - ${formatDuration(clip.end_time)}
-                </span>
+        <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="st-range">${formatDuration(clip.start_time)} – ${formatDuration(clip.end_time)}</span>
+                ${categoryBadgeHtml(clip.category)}
             </div>
 
-            ${categoryBadgeHtml(clip.category)}
-            <div class="flex items-start justify-between gap-2 mb-2.5">
-                <h3 class="clip-card-title font-bold text-sm sm:text-base text-white flex-1 leading-snug">${escapeHtml(clip.title)}</h3>
-            </div>
+            <h3 class="clip-card-title text-[15px] leading-[22px] font-medium st-t1 mb-3">${escapeHtml(clip.title)}</h3>
 
-            <!-- Virality Score Meter -->
-            <div class="flex items-center gap-2.5 mb-3">
+            <div class="flex items-center gap-3 mb-4">
                 <div class="virality-bar flex-1">
                     <div class="virality-bar-fill ${viralityClass}" style="width: ${clip.virality_score}%"></div>
                 </div>
-                <span class="text-xs font-mono font-extrabold ${clip.virality_score >= 75 ? 'text-emerald-400' : clip.virality_score >= 50 ? 'text-amber-400' : 'text-rose-400'}">
-                    ${clip.virality_score}/100
-                </span>
+                <span class="font-mono text-xs tnum st-t1">${clip.virality_score}<span class="st-t3">/100</span></span>
             </div>
 
-            <!-- Best Pick In-Video Caption Box -->
-            <div class="mb-2.5 bg-gradient-to-br from-rose-500/10 via-dark-950/90 to-indigo-500/10 p-3 rounded-xl border border-rose-500/30">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-400">★ Best Pick In-Video Caption</span>
-                    <button type="button" class="btn-copy-best-card cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 bg-dark-800 hover:bg-dark-700 border border-white/10 rounded-md text-[10px] font-semibold text-slate-200 transition-colors" title="Copy Best Pick caption">
+            <div class="st-well p-3 mb-3">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs st-t3">Best caption</span>
+                    <button type="button" class="btn-copy-best-card st-btn st-btn-secondary st-btn-sm" style="height: 24px; padding: 0 8px; border-radius: 6px" title="Copy best caption">
                         ${ICONS.copy}
                         <span>Copy</span>
                     </button>
                 </div>
-                <p class="clip-best-caption text-xs font-bold text-white leading-snug mb-2">${escapeHtml(bestCaption)}</p>
-                <button type="button" class="btn-open-captions cursor-pointer w-full py-1.5 px-2.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 rounded-lg text-[11px] font-semibold text-indigo-300 transition-colors flex items-center justify-center gap-1.5">
-                    <span>✨</span>
-                    <span class="btn-open-captions-label">${captionCount} Viral Captions &amp; Feedback</span>
+                <p class="clip-best-caption text-[13px] leading-5 font-medium st-t1 mb-3">${escapeHtml(bestCaption)}</p>
+                <button type="button" class="btn-open-captions st-btn st-btn-secondary st-btn-sm w-full">
+                    <span class="btn-open-captions-label">${captionCount} captions and feedback</span>
                 </button>
             </div>
 
-            <!-- Full Clip Transcript -->
-            <div class="mb-2.5 bg-dark-950/70 p-2.5 rounded-xl border border-white/5">
-                <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Clip Transcript</span>
-                <p class="text-[11px] text-slate-200 leading-relaxed max-h-24 overflow-y-auto pr-1">
-                    ${escapeHtml(clipTranscript)}
-                </p>
+            <div class="mb-3">
+                <span class="block text-xs st-t3 mb-1">Transcript</span>
+                <p class="text-xs leading-5 st-t2 max-h-24 overflow-y-auto pr-1">${escapeHtml(clipTranscript)}</p>
             </div>
 
-            <!-- Lesson & Value -->
-            <p class="text-xs text-slate-400 mb-4 bg-dark-900/70 p-2.5 rounded-xl border border-white/5 leading-relaxed flex-1">
-                <span class="text-rose-400 font-semibold">Why It Works:</span> ${escapeHtml(clip.reason)}
-            </p>
+            <p class="text-xs leading-5 st-t2 mb-4 flex-1"><span class="st-t1">Why it works</span> · ${escapeHtml(clip.reason)}</p>
 
-            <!-- Card Footer Actions -->
-            <div class="flex items-center justify-between pt-2 border-t border-white/5 mt-auto">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium px-2.5 py-1 bg-dark-900 border border-white/5 rounded-lg text-slate-400">
+            <div class="flex items-center justify-between pt-4 border-t st-hairline mt-auto">
+                <span class="inline-flex items-center gap-2 font-mono text-xs st-t3 tnum">
                     ${ICONS.clock}
                     <span>${clip.duration.toFixed(1)}s</span>
                 </span>
-                
                 <div class="flex items-center gap-2">
-                    <button type="button" class="cursor-pointer btn-copy-transcript inline-flex items-center gap-1.5 px-3 py-1.5 bg-dark-700 hover:bg-dark-600 border border-white/10 rounded-xl text-xs text-slate-200 font-semibold transition-colors duration-200" title="Copy clip transcript to clipboard">
+                    <button type="button" class="btn-copy-transcript st-btn st-btn-secondary st-btn-sm" title="Copy clip transcript to clipboard">
                         ${ICONS.copy}
-                        <span>Copy Transcript</span>
+                        <span>Transcript</span>
                     </button>
                     <a href="${clipUrl}?download=true" download="${filename}" class="btn-download">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         <span>Download</span>
                     </a>
                 </div>
@@ -2332,3 +2303,17 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Example waveform in the upload card (decorative; fixed seed so it never changes)
+(function drawExampleWave() {
+    const wave = document.getElementById('st-example-wave');
+    if (!wave) return;
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bars = [];
+    for (let i = 0; i < 120; i++) {
+        const h = 12 + Math.round(Math.pow(rand(), 1.6) * 88);
+        bars.push(`<i style="height:${h}%"></i>`);
+    }
+    wave.innerHTML = bars.join('');
+})();
