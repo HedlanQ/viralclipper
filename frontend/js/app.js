@@ -2317,3 +2317,25 @@ function escapeHtml(text) {
     }
     wave.innerHTML = bars.join('');
 })();
+
+// ─── Day / night toggle ─────────────────────────────────────────────────────
+// The <head> script sets the theme before first paint; this keeps the button in sync.
+(function initThemeToggle() {
+    const btn = document.getElementById('btn-theme-toggle');
+    if (!btn) return;
+    const root = document.documentElement;
+    const sync = () => {
+        const label = root.classList.contains('light') ? 'Switch to night mode' : 'Switch to day mode';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+    };
+    btn.addEventListener('click', () => {
+        const next = root.classList.contains('light') ? 'dark' : 'light';
+        root.classList.remove('dark', 'light');
+        root.classList.add(next);
+        try { localStorage.setItem('viraclipa_theme', next); } catch (e) {}
+        sync();
+    });
+    sync();
+})();
+
