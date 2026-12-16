@@ -16,14 +16,14 @@ const ICONS = {
     mic: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`,
     cpu: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>`,
     scissors: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>`,
-    check: `<svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+    check: `<svg class="w-3.5 h-3.5 st-positive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
     copy: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
     fileVideo: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polygon points="10 11 16 14 10 17 10 11"></polygon></svg>`,
     fileText: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`,
     clock: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
     inbox: `<svg class="w-8 h-8 text-slate-500 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>`,
-    checkCircle: `<svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
-    alertCircle: `<svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+    checkCircle: `<svg class="w-4 h-4 st-positive shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+    alertCircle: `<svg class="w-4 h-4 st-accent-ink shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
 };
 
 // ─── State ───────────────────────────────────────────────────────────────────
@@ -491,7 +491,7 @@ async function handleLoginSubmit(e) {
 
     if (btnSubmitLogin) {
         btnSubmitLogin.disabled = true;
-        btnSubmitLogin.textContent = 'Signing in...';
+        btnSubmitLogin.textContent = 'Logging in';
     }
     if (loginErrorMsg) loginErrorMsg.classList.add('hidden');
 
@@ -524,7 +524,7 @@ async function handleLoginSubmit(e) {
     } finally {
         if (btnSubmitLogin) {
             btnSubmitLogin.disabled = false;
-            btnSubmitLogin.textContent = 'Sign In & Unlock Studio';
+            btnSubmitLogin.textContent = 'Log in';
         }
     }
 }
@@ -606,7 +606,7 @@ function initAuthListeners() {
     }
     if (btnJoinDiscord) {
         btnJoinDiscord.addEventListener('click', () => {
-            showToast('Official Discord Server for Support & Credit Top-Ups is launching soon!', 'success');
+            showToast('Official Discord Server for Support & Credit Top-Ups is launching soon', 'success');
         });
     }
 }
@@ -672,7 +672,7 @@ function initEventListeners() {
             if (text) {
                 inputYoutubeUrl.value = text.trim();
                 btnGenerate.disabled = !isValidYouTubeUrl(text.trim());
-                showToast('Pasted YouTube link from clipboard!', 'success');
+                showToast('Pasted YouTube link from clipboard', 'success');
             }
         } catch {
             showToast('Unable to read clipboard. Please paste manually (Ctrl+V).', 'error');
@@ -758,7 +758,7 @@ function initEventListeners() {
 
         updateBadges();
         settingsModal.classList.add('hidden');
-        showToast('Settings saved successfully!', 'success');
+        showToast('Settings saved successfully', 'success');
     });
 
     // My Clips: jump straight to the latest clips view
@@ -788,7 +788,7 @@ function initEventListeners() {
             localStorage.removeItem(HISTORY_STORAGE_KEY);
             updateHistoryBadge();
             renderHistoryModal();
-            showToast('History cleared!', 'success');
+            showToast('History cleared', 'success');
         });
     }
 
@@ -809,9 +809,9 @@ function initEventListeners() {
             if (!text || text === 'Generating viral captions...') return;
             navigator.clipboard.writeText(text).then(() => {
                 const orig = btnCopyBestPick.textContent;
-                btnCopyBestPick.textContent = '✓ Copied!';
+                btnCopyBestPick.textContent = 'Copied';
                 setTimeout(() => { btnCopyBestPick.textContent = orig; }, 2000);
-                showToast('Best Pick caption copied!', 'success');
+                showToast('Best Pick caption copied', 'success');
             });
         });
     }
@@ -824,9 +824,9 @@ function initEventListeners() {
             const formatted = caps.map((c, i) => `${i + 1}. ${c}`).join('\n') + (best ? `\n\nBest Pick: ${best}` : '');
             navigator.clipboard.writeText(formatted).then(() => {
                 const orig = btnCopyAllCaptions.textContent;
-                btnCopyAllCaptions.textContent = '✓ Copied!';
+                btnCopyAllCaptions.textContent = 'Copied';
                 setTimeout(() => { btnCopyAllCaptions.textContent = orig; }, 2000);
-                showToast('All viral caption options copied!', 'success');
+                showToast('All viral caption options copied', 'success');
             });
         });
     }
@@ -1300,10 +1300,9 @@ function renderHistoryModal() {
     const list = getHistory();
     if (list.length === 0) {
         historyList.innerHTML = `
-            <div class="text-center py-12 text-slate-500">
-                <div class="mb-3">${ICONS.inbox}</div>
-                <p class="text-sm font-semibold text-slate-300">No history yet</p>
-                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Process a video and all its clip transcripts, titles &amp; timestamps will be saved here automatically.</p>
+            <div class="text-center py-12">
+                <p class="text-[15px] font-medium st-t1">No history yet</p>
+                <p class="mt-2 text-[13px] st-t2 max-w-sm mx-auto">Process a video and its clips, transcripts and timecodes are saved here</p>
             </div>
         `;
         return;
@@ -1312,38 +1311,28 @@ function renderHistoryModal() {
     historyList.innerHTML = '';
     list.forEach((entry, idx) => {
         const itemEl = document.createElement('div');
-        itemEl.className = 'bg-dark-950/90 border border-white/10 rounded-2xl p-4 space-y-3';
+        itemEl.className = 'st-well p-4 space-y-3';
 
         const clipsHtml = (entry.clips || []).map((clip, clipIdx) => {
             const fileLabel = clip.filename || `clip_${String(clip.rank).padStart(2, '0')}_score${clip.virality_score}.mp4`;
             const clipTranscript = getClipTranscript(clip);
             return `
-            <div class="bg-dark-800/90 border border-white/5 rounded-xl p-3.5 flex flex-col gap-2">
+            <div class="st-card p-4 flex flex-col gap-2" style="border-radius: 10px">
                 <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2 py-0.5 bg-rose-500/20 text-rose-300 font-mono font-bold rounded-md text-[11px]">#${clip.rank} (${clip.virality_score}/100)</span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono rounded-md text-[11px]">
-                            ${ICONS.fileVideo}
-                            <span>${escapeHtml(fileLabel)}</span>
-                        </span>
-                        <span class="font-bold text-white text-xs">${escapeHtml(clip.title)}</span>
+                    <div class="flex items-baseline gap-2 min-w-0">
+                        <span class="font-mono text-xs tnum st-t3">#${clip.rank} · ${clip.virality_score}</span>
+                        <span class="text-[13px] font-medium st-t1">${escapeHtml(clip.title)}</span>
                     </div>
-                    <span class="text-[11px] font-mono text-slate-400 whitespace-nowrap bg-dark-900 px-2 py-0.5 rounded-md border border-white/5">
-                        ${formatDuration(clip.start_time)} - ${formatDuration(clip.end_time)} (${Number(clip.duration || 0).toFixed(1)}s)
-                    </span>
+                    <span class="st-range">${formatDuration(clip.start_time)} – ${formatDuration(clip.end_time)}</span>
                 </div>
-                <p class="text-[11px] text-slate-300 bg-dark-950/80 p-2.5 rounded-lg border border-white/5 leading-relaxed max-h-28 overflow-y-auto">
-                    ${escapeHtml(clipTranscript)}
-                </p>
+                <p class="text-xs leading-5 st-t2 max-h-28 overflow-y-auto">${escapeHtml(clipTranscript)}</p>
                 <div class="flex items-center justify-between pt-1 gap-2 flex-wrap">
-                    <span class="text-[11px] text-slate-400 truncate flex-1 min-w-0">${escapeHtml(clip.reason)}</span>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" data-entry-idx="${idx}" data-clip-idx="${clipIdx}" class="cursor-pointer btn-hist-captions inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors duration-200" title="Open 5-10 viral in-video captions">
-                            ✨ Viral Captions
-                        </button>
-                        <button type="button" data-entry-idx="${idx}" data-clip-idx="${clipIdx}" class="cursor-pointer btn-hist-copy inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors duration-200" title="Copy clip transcript">
+                    <span class="font-mono text-xs st-t3 truncate flex-1 min-w-0">${escapeHtml(fileLabel)} · ${Number(clip.duration || 0).toFixed(1)}s</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-entry-idx="${idx}" data-clip-idx="${clipIdx}" class="btn-hist-captions st-btn st-btn-secondary st-btn-sm" title="Open captions">Captions</button>
+                        <button type="button" data-entry-idx="${idx}" data-clip-idx="${clipIdx}" class="btn-hist-copy st-btn st-btn-secondary st-btn-sm" title="Copy clip transcript">
                             ${ICONS.copy}
-                            <span>Copy Transcript</span>
+                            <span>Transcript</span>
                         </button>
                     </div>
                 </div>
@@ -1352,24 +1341,22 @@ function renderHistoryModal() {
         }).join('');
 
         itemEl.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b st-hairline">
                 <div>
-                    <h4 class="font-bold text-sm text-white">${escapeHtml(entry.video_name)}</h4>
-                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(entry.created_at)} • ${entry.total_clips} clips • Duration: ${formatDuration(entry.video_duration || 0)}</p>
+                    <h4 class="text-[13px] font-medium st-t1">${escapeHtml(entry.video_name)}</h4>
+                    <p class="mt-1 font-mono text-xs tnum st-t3">${escapeHtml(entry.created_at)} · ${entry.total_clips} clips · ${formatDuration(entry.video_duration || 0)}</p>
                 </div>
                 <div class="flex items-center gap-2">
                     ${entry.transcript_text ? `
-                        <button type="button" data-idx="${idx}" class="cursor-pointer btn-hist-copy-transcript inline-flex items-center gap-1.5 px-3 py-1.5 bg-dark-700 hover:bg-dark-600 border border-white/10 rounded-xl text-xs text-slate-200 font-semibold transition-colors duration-200" title="Copy full video transcript">
+                        <button type="button" data-idx="${idx}" class="btn-hist-copy-transcript st-btn st-btn-secondary st-btn-sm" title="Copy full video transcript">
                             ${ICONS.fileText}
-                            <span>Full Transcript</span>
+                            <span>Full transcript</span>
                         </button>
                     ` : ''}
-                    <button type="button" data-idx="${idx}" class="cursor-pointer btn-hist-open px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition-colors duration-200">
-                        Open Clips View
-                    </button>
+                    <button type="button" data-idx="${idx}" class="btn-hist-open st-btn st-btn-primary st-btn-sm">Open clips</button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 gap-2.5">
+            <div class="grid grid-cols-1 gap-2">
                 ${clipsHtml}
             </div>
         `;
@@ -1393,7 +1380,7 @@ function renderHistoryModal() {
                 const origHtml = btn.innerHTML;
                 btn.innerHTML = `${ICONS.check}<span>Copied</span>`;
                 setTimeout(() => { btn.innerHTML = origHtml; }, 2000);
-                showToast('Clip transcript copied to clipboard!', 'success');
+                showToast('Clip transcript copied to clipboard', 'success');
             });
         });
     });
@@ -1408,7 +1395,7 @@ function renderHistoryModal() {
                     const origHtml = btn.innerHTML;
                     btn.innerHTML = `${ICONS.check}<span>Copied</span>`;
                     setTimeout(() => { btn.innerHTML = origHtml; }, 2000);
-                    showToast('Full transcript copied to clipboard!', 'success');
+                    showToast('Full transcript copied to clipboard', 'success');
                 });
             }
         });
@@ -1492,7 +1479,7 @@ function handleCopyTranscript() {
         const fallback = (currentResultsData.clips || []).map(c => getClipTranscript(c)).filter(Boolean).join('\n\n');
         if (fallback) {
             navigator.clipboard.writeText(fallback).then(() => {
-                showToast('Copied clips transcript to clipboard!', 'success');
+                showToast('Copied clips transcript to clipboard', 'success');
             });
         } else {
             showToast('No transcript text available.', 'error');
@@ -1506,7 +1493,7 @@ function handleCopyTranscript() {
             btnCopyTranscriptText.textContent = 'Copied!';
             setTimeout(() => { btnCopyTranscriptText.textContent = originalText; }, 2000);
         }
-        showToast('Full transcript copied to clipboard!', 'success');
+        showToast('Full transcript copied to clipboard', 'success');
     }).catch(() => {
         showToast('Failed to copy to clipboard.', 'error');
     });
@@ -1690,13 +1677,13 @@ function renderUpdateLog() {
     if (!list) return;
     list.innerHTML = changelogEntries.map((entry) => `
         <article>
-            <p class="text-[10px] font-mono uppercase tracking-wider text-rose-300">${escapeHtml(formatChangelogDate(entry.date))}</p>
-            <h4 class="text-sm font-bold text-white mt-0.5">${escapeHtml(entry.title || '')}</h4>
-            <ul class="mt-1.5 space-y-1 text-xs text-slate-300 list-disc pl-4">
+            <p class="font-mono text-xs st-t3">${escapeHtml(formatChangelogDate(entry.date))}</p>
+            <h4 class="mt-1 text-[13px] font-medium st-t1">${escapeHtml(entry.title || '')}</h4>
+            <ul class="mt-2 space-y-1 text-xs leading-5 st-t2 list-disc pl-4">
                 ${(entry.details || [entry.headline || '']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
             </ul>
         </article>
-    `).join('<div class="border-t border-white/5"></div>');
+    `).join('<div class="border-t st-hairline"></div>');
 }
 
 const UPDATE_LOG_SEEN_KEY = 'viralclipper_update_log_seen';
@@ -1896,9 +1883,7 @@ function renderCaptionsModalContent() {
 
     if (!captions.length) {
         captionsOptionsList.innerHTML = `
-            <div class="p-4 rounded-xl bg-dark-950/70 border border-white/5 text-center text-slate-400">
-                Generating 5–10 viral caption ideas...
-            </div>
+            <div class="st-well p-4 text-center text-[13px] st-t3">Writing caption options…</div>
         `;
         return;
     }
@@ -1907,17 +1892,14 @@ function renderCaptionsModalContent() {
     captions.forEach((cap, i) => {
         const isBest = cap.trim().toLowerCase() === bestPick.trim().toLowerCase();
         const row = document.createElement('div');
-        row.className = `flex items-center justify-between gap-3 p-3 rounded-xl border transition-colors ${
-            isBest
-                ? 'bg-rose-500/10 border-rose-500/35'
-                : 'bg-dark-950/70 border-white/5 hover:border-white/15'
-        }`;
+        row.className = 'st-well flex items-center justify-between gap-3 p-3';
+        if (isBest) row.style.borderColor = 'color-mix(in srgb, var(--st-accent) 35%, transparent)';
         row.innerHTML = `
-            <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                <span class="w-6 h-6 rounded-lg bg-dark-800 border border-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">${i + 1}</span>
-                <p class="text-xs sm:text-[13px] font-semibold text-white leading-snug break-words pt-0.5">${escapeHtml(cap)}</p>
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+                <span class="font-mono text-xs tnum st-t3 pt-0.5 w-5 shrink-0">${String(i + 1).padStart(2, '0')}</span>
+                <p class="text-[13px] leading-5 st-t1 break-words">${escapeHtml(cap)}</p>
             </div>
-            <button type="button" class="btn-copy-opt cursor-pointer shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 bg-dark-800 hover:bg-dark-700 border border-white/10 rounded-lg text-[11px] font-semibold text-slate-200 transition-colors">
+            <button type="button" class="btn-copy-opt st-btn st-btn-secondary st-btn-sm shrink-0">
                 ${ICONS.copy}
                 <span>Copy</span>
             </button>
@@ -1928,7 +1910,7 @@ function renderCaptionsModalContent() {
                 const orig = copyBtn.innerHTML;
                 copyBtn.innerHTML = `${ICONS.check}<span>Copied</span>`;
                 setTimeout(() => { copyBtn.innerHTML = orig; }, 2000);
-                showToast(`Caption #${i + 1} copied!`, 'success');
+                showToast(`Caption #${i + 1} copied`, 'success');
             });
         });
         captionsOptionsList.appendChild(row);
@@ -2103,7 +2085,7 @@ function createClipCard(clip, jobId) {
             const origHtml = btnCopyBestCard.innerHTML;
             btnCopyBestCard.innerHTML = `${ICONS.check}<span>Copied</span>`;
             setTimeout(() => { btnCopyBestCard.innerHTML = origHtml; }, 2000);
-            showToast('Best Pick caption copied!', 'success');
+            showToast('Best Pick caption copied', 'success');
         });
     });
 
@@ -2130,7 +2112,7 @@ function createClipCard(clip, jobId) {
             const origHtml = btnCopy.innerHTML;
             btnCopy.innerHTML = `${ICONS.check}<span>Copied</span>`;
             setTimeout(() => { btnCopy.innerHTML = origHtml; }, 2000);
-            showToast('Clip transcript copied to clipboard!', 'success');
+            showToast('Clip transcript copied to clipboard', 'success');
         }).catch(() => {
             showToast('Failed to copy transcript to clipboard.', 'error');
         });
@@ -2205,7 +2187,7 @@ function resetApp() {
     dropZoneContent.classList.remove('hidden');
     filePreview.classList.add('hidden');
     btnGenerate.disabled = true;
-    btnGenerate.innerHTML = `<span>Generate Viral Clips</span>${ICONS.bolt}`;
+    btnGenerate.innerHTML = `<span>Find clips</span>`;
     uploadProgress.classList.add('hidden');
     uploadProgressBar.style.width = '0%';
     fileInput.value = '';
@@ -2265,8 +2247,8 @@ function showToast(message, type = 'error') {
     toast.innerHTML = `
         <div class="flex items-start gap-2.5">
             ${type === 'error' ? ICONS.alertCircle : ICONS.checkCircle}
-            <p class="text-xs font-medium text-slate-200 flex-1 leading-snug">${escapeHtml(message)}</p>
-            <button type="button" aria-label="Dismiss notification" class="cursor-pointer text-slate-400 hover:text-white leading-none p-0.5" onclick="this.closest('.toast').remove()">
+            <p class="text-[13px] leading-5 st-t1 flex-1">${escapeHtml(message)}</p>
+            <button type="button" aria-label="Dismiss notification" class="cursor-pointer st-t3 hover:opacity-80 leading-none p-0.5" onclick="this.closest('.toast').remove()">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -2329,12 +2311,33 @@ function escapeHtml(text) {
         btn.setAttribute('aria-label', label);
         btn.title = label;
     };
-    btn.addEventListener('click', () => {
-        const next = root.classList.contains('light') ? 'dark' : 'light';
+    const apply = (next) => {
         root.classList.remove('dark', 'light');
         root.classList.add(next);
         try { localStorage.setItem('viraclipa_theme', next); } catch (e) {}
         sync();
+    };
+    btn.addEventListener('click', () => {
+        const next = root.classList.contains('light') ? 'dark' : 'light';
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || reduceMotion) {
+            apply(next);
+            return;
+        }
+        // The new theme spreads out from the button in a circle
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        root.classList.add('theme-switching');
+        const transition = document.startViewTransition(() => apply(next));
+        transition.ready.then(() => {
+            root.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+        }).catch(() => {});
+        transition.finished.finally(() => root.classList.remove('theme-switching'));
     });
     sync();
 })();
