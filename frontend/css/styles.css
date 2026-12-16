@@ -593,3 +593,14 @@ body.studio-active {
 
 /* One quiet entrance */
 #studio-main-view .fade-in { animation: fadeIn 360ms var(--st-ease); }
+
+/* Navbar option B: flat bar */
+.nav-bar { background: rgba(20,20,21,0.92); border-bottom: 1px solid rgba(237,237,237,0.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.nav-tab { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #a1a1a6; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background-color 150ms cubic-bezier(.22,1,.36,1), color 150ms cubic-bezier(.22,1,.36,1); }
+.nav-tab:hover { color: #ededed; }
+.nav-tab[aria-current="page"] { background: #232325; color: #ededed; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.nav-login { height: 32px; padding: 0 14px; border-radius: 8px; background: #e11d48; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16); }
+.nav-login:hover { background: #f43f5e; }
+.nav-profile { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 2px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #ededed; cursor: pointer; transition: background-color 150ms; }
+.nav-profile:hover { background: #232325; }
+.nav-avatar { width: 28px; height: 28px; border-radius: 6px; background: #2a2a2d; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #ededed; text-transform: uppercase; }
