@@ -320,6 +320,7 @@ function updateAuthUI() {
             btnOpenLatestClips.classList.remove('hidden');
             btnOpenLatestClips.classList.add('flex');
         }
+        setNavLoggedIn(true);
     } else {
         if (creditBadgeWrapper) {
             creditBadgeWrapper.classList.add('hidden');
@@ -334,6 +335,7 @@ function updateAuthUI() {
             btnOpenLatestClips.classList.add('hidden');
             btnOpenLatestClips.classList.remove('flex');
         }
+        setNavLoggedIn(false);
     }
     if (switchViewLabel) {
         switchViewLabel.textContent = currentMainView === 'studio'
@@ -359,8 +361,36 @@ function renderProfileMenu() {
     setText('profile-dropdown-role', isAdmin ? 'Administrator' : 'Member');
     setText('profile-credits', String(authState.credits));
     setText('profile-used-credits', String(authState.usedCredits || 0));
+    setText('nav-credits-count', String(authState.credits));
     const badge = document.getElementById('profile-role-badge');
     if (badge) badge.classList.toggle('hidden', !isAdmin);
+}
+
+// ─── Navbar tabs (Studio, My Clips, History, What's New) ────────────────────
+
+function setNavLoggedIn(loggedIn) {
+    const tabClips = document.getElementById('nav-tab-clips');
+    const chip = document.getElementById('nav-credits-chip');
+    if (tabClips) tabClips.classList.toggle('hidden', !loggedIn);
+    if (chip) {
+        chip.classList.toggle('hidden', !loggedIn);
+        chip.classList.toggle('inline-flex', loggedIn);
+    }
+}
+
+function initNavTabs() {
+    document.querySelectorAll('#main-nav-tabs [data-nav]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-nav');
+            if (target === 'studio') {
+                if (currentMainView !== 'studio') showMainView('studio');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            if (target === 'clips' && btnOpenLatestClips) btnOpenLatestClips.click();
+            if (target === 'history' && btnOpenHistory) btnOpenHistory.click();
+            if (target === 'whatsnew') openUpdateLog();
+        });
+    });
 }
 
 function closeProfileMenu() {
@@ -506,7 +536,7 @@ function handleLogout() {
     authState.credits = 0;
     localStorage.removeItem(AUTH_TOKEN_KEY);
     showMainView('landing');
-    showToast('Logged out of ViralClipper Studio.');
+    showToast('Logged out of ViraClipa.');
 }
 
 async function handleRefillCredits() {
@@ -557,6 +587,7 @@ function initAuthListeners() {
         handleLogout();
     });
     initProfileMenu();
+    initNavTabs();
     if (btnRefillCredits) btnRefillCredits.addEventListener('click', handleRefillCredits);
     if (btnHeroLogin) {
         btnHeroLogin.addEventListener('click', () => {
@@ -1673,9 +1704,18 @@ function renderUpdateLog() {
     `).join('<div class="border-t border-white/5"></div>');
 }
 
+const UPDATE_LOG_SEEN_KEY = 'viralclipper_update_log_seen';
+
+function updateWhatsNewDot() {
+    const dot = document.getElementById('whats-new-dot');
+    if (dot) dot.classList.toggle('hidden', !changelogEntries.length || localStorage.getItem(UPDATE_LOG_SEEN_KEY) === changelogVersion());
+}
+
 function openUpdateLog() {
     const modal = document.getElementById('update-log-modal');
     if (!modal) return;
+    localStorage.setItem(UPDATE_LOG_SEEN_KEY, changelogVersion());
+    updateWhatsNewDot();
     renderUpdateLog();
     modal.classList.remove('hidden');
 }
@@ -1743,6 +1783,7 @@ async function initUpdateLog() {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdateLog(); });
 
     renderTicker();
+    updateWhatsNewDot();
 }
 
 function downloadClipFile(clipUrl, filename) {
