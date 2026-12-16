@@ -648,11 +648,11 @@ html.light #studio-main-view .drop-zone { background: var(--st-deep); }
 html.light #studio-main-view .drop-zone:hover { background: #e6e1d9; }
 html.light .st-btn-secondary:hover:not(:disabled) { background: var(--st-raised-2); }
 html.light .st-toggle-track::after { background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
-/* The example timeline stays a dark "editor screen" in day mode: the one rich spot on the page */
-html.light .st-timeline { background: #1c1a17; border-color: rgba(31, 27, 22, 0.4); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(31,27,22,0.1); }
-html.light .st-wave i { background: rgba(239, 233, 222, 0.22); }
-html.light .st-pick span { color: #efe9de; }
-html.light .st-pick { background: rgba(225, 29, 72, 0.18); }
+/* Example timeline in day mode: light panel, darker bars, stronger picks */
+html.light .st-timeline { background: var(--st-deep); border-color: var(--st-line-strong); }
+html.light .st-wave i { background: rgba(31, 27, 22, 0.28); }
+html.light .st-pick span { color: var(--st-accent-ink); font-weight: 600; }
+html.light .st-pick { background: rgba(225, 29, 72, 0.14); }
 html.light #studio-main-view .rank-2,
 html.light #studio-main-view .rank-3,
 html.light #studio-main-view .rank-default { background: rgba(255,255,255,0.92); color: var(--st-text); }
